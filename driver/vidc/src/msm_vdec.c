@@ -1624,7 +1624,8 @@ static int msm_vdec_read_input_subcr_params(struct msm_vidc_inst *inst)
 	 * ignore the thumbnail min count check for VP9 and interlace cases
 	 */
 	if (is_thumbnail_session(inst) && inst->codec != MSM_VIDC_VP9 &&
-	    !(inst->capabilities[CODED_FRAMES].value && CODED_FRAMES_INTERLACE)) {
+	    !(inst->capabilities[CODED_FRAMES].value && CODED_FRAMES_INTERLACE) &&
+		!is_multi_view_session(inst)) {
 		if (inst->buffers.output.min_count != 1) {
 			i_vpr_e(inst, "%s: invalid min count %d in thumbnail case\n",
 				__func__, inst->buffers.output.min_count);
