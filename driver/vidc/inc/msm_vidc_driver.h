@@ -127,7 +127,8 @@ static inline bool is_internal_buffer(enum msm_vidc_buffer_type buffer_type)
 		buffer_type == MSM_VIDC_BUF_DPB ||
 		buffer_type == MSM_VIDC_BUF_PERSIST ||
 		buffer_type == MSM_VIDC_BUF_VPSS ||
-		buffer_type == MSM_VIDC_BUF_PARTIAL_DATA;
+		buffer_type == MSM_VIDC_BUF_PARTIAL_DATA ||
+		buffer_type == MSM_VIDC_BUF_PERSIST_COMV;
 }
 
 static inline bool is_meta_cap(struct msm_vidc_inst *inst, u32 cap)
@@ -521,6 +522,19 @@ static inline bool is_multi_view_session(struct msm_vidc_inst *inst)
 		V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN_10_MULTIVIEW));
 }
 
+static inline bool is_comv_bitstream_cb(void *instance)
+{
+	struct msm_vidc_inst *inst = (struct msm_vidc_inst *)instance;
+	struct msm_vidc_core *core = inst->core;
+
+	if (!core->capabilities[BITSTREAM_COMV].value)
+		return false;
+	if (!is_secure_session(inst) && is_decode_session(inst))
+		return true;
+
+	return false;
+}
+
 const char *cap_name(enum msm_vidc_inst_capability_type cap_id);
 const char *v4l2_pixelfmt_name(struct msm_vidc_inst *inst, u32 pixelfmt);
 const char *v4l2_type_name(u32 port);
@@ -577,6 +591,7 @@ int msm_vidc_add_session(struct msm_vidc_inst *inst);
 int msm_vidc_session_open(struct msm_vidc_inst *inst);
 int msm_vidc_session_set_codec(struct msm_vidc_inst *inst);
 int msm_vidc_session_set_secure_mode(struct msm_vidc_inst *inst);
+int msm_vidc_session_set_persist_comv(struct msm_vidc_inst *inst);
 int msm_vidc_session_set_default_header(struct msm_vidc_inst *inst);
 int msm_vidc_session_streamoff(struct msm_vidc_inst *inst,
 			       enum msm_vidc_port_type port);

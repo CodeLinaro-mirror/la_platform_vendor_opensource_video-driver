@@ -44,6 +44,7 @@ struct msm_vidc_mem_list_info {
 	struct msm_vidc_mem_list        persist;
 	struct msm_vidc_mem_list        vpss;
 	struct msm_vidc_mem_list        partial_data;
+	struct msm_vidc_mem_list        persist_comv;
 };
 
 struct msm_vidc_buffers_info {
@@ -61,6 +62,7 @@ struct msm_vidc_buffers_info {
 	struct msm_vidc_buffers        persist;
 	struct msm_vidc_buffers        vpss;
 	struct msm_vidc_buffers        partial_data;
+	struct msm_vidc_buffers        persist_comv;
 };
 
 struct buf_queue {

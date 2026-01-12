@@ -797,6 +797,8 @@ enum hfi_log_video_encode_mode {
 
 #define HFI_PROP_DOWNSCALE_CROP_RECTANGLE                       0x030001C6
 
+#define HFI_PROP_PERSIST_COMV                                   0x030001C7
+
 enum hfi_cac_encode_mode {
 	HFI_CAC_MODE_HIGH    = 0x0,
 	HFI_CAC_MODE_MED    = 0x1,
