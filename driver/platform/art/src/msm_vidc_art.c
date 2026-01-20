@@ -1827,6 +1827,10 @@ static struct msm_platform_inst_capability instance_cap_data_art[] = {
 		0,
 		CAP_FLAG_OUTPUT_PORT},
 
+	{BOOST_IFRAME, ENC, H264 | HEVC,
+		0, 1, 1, 0,
+		V4L2_CID_MPEG_VIDC_BOOST_I_FRAME},
+
 	{META_LTR_MARK_USE, ENC, H264 | HEVC,
 		MSM_VIDC_META_DISABLE,
 		MSM_VIDC_META_ENABLE | MSM_VIDC_META_RX_OUTPUT,
@@ -2402,7 +2406,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_art[
 			META_ROI_INFO, MIN_QUALITY, BITRATE_BOOST, VBV_DELAY,
 			PEAK_BITRATE, SLICE_MODE, CONTENT_ADAPTIVE_CODING,
 			BLUR_TYPES, LOWLATENCY_MODE, META_TRANSCODING_STAT_INFO,
-			LOOKAHEAD_ENCODE_ENABLE},
+			LOOKAHEAD_ENCODE_ENABLE, BOOST_IFRAME},
 		msm_vidc_adjust_bitrate_mode,
 		msm_vidc_set_u32_enum},
 
@@ -2413,7 +2417,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_art[
 			PEAK_BITRATE, SLICE_MODE, CONTENT_ADAPTIVE_CODING,
 			BLUR_TYPES, LOWLATENCY_MODE, META_EVA_STATS,
 			META_TRANSCODING_STAT_INFO, OPEN_GOP, LOOKAHEAD_ENCODE_ENABLE,
-			LOG_VIDEO_ENCODE},
+			LOG_VIDEO_ENCODE, BOOST_IFRAME},
 		msm_vidc_adjust_bitrate_mode,
 		msm_vidc_set_u32_enum},
 
@@ -2484,7 +2488,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_art[
 		msm_vidc_set_csc_custom_matrix},
 
 	{LOWLATENCY_MODE, ENC, H264 | HEVC,
-		{STAGE, BIT_RATE},
+		{STAGE, BIT_RATE, BOOST_IFRAME},
 		msm_vidc_adjust_enc_lowlatency_mode,
 		NULL},
 
@@ -2901,6 +2905,11 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_art[
 	{ALL_INTRA, ENC, H264 | HEVC,
 		{LTR_COUNT, IR_PERIOD, SLICE_MODE, BIT_RATE},
 		msm_vidc_adjust_all_intra,
+		NULL},
+
+	{BOOST_IFRAME, ENC, H264 | HEVC,
+		{0},
+		msm_vidc_adjust_boost_iframe,
 		NULL},
 
 	{META_EVA_STATS, ENC, HEVC | APV,

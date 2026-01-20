@@ -3275,6 +3275,35 @@ int msm_vidc_alloc_and_queue_input_internal_buffers(struct msm_vidc_inst *inst)
 	return rc;
 }
 
+static bool msm_vidc_is_enc_iframe(struct msm_vidc_inst *inst, struct msm_vidc_buffer *buf)
+{
+	u32 gop_size;
+	u32 etb_count_from_iframe;
+
+	if (!inst || !buf) {
+		d_vpr_e("%s: invalid params\n", __func__);
+		return false;
+	}
+
+	gop_size = inst->capabilities[GOP_SIZE].value;
+
+	etb_count_from_iframe = inst->debug_count.etb - inst->last_iframe_idx;
+
+	if (etb_count_from_iframe == 0) {
+		i_vpr_h(inst, "%s: the first I frame or force IDR frame requested (frame %llu)\n",
+			__func__, inst->debug_count.etb);
+		return true;
+	}
+
+	if (etb_count_from_iframe > gop_size) {
+		i_vpr_h(inst, "%s: GOP boundary reached(idx %llu, from_I_cnt %u, gop_size %u)\n",
+			__func__, inst->debug_count.etb, etb_count_from_iframe, gop_size);
+		return true;
+	}
+
+	return false;
+}
+
 int msm_vidc_queue_deferred_buffers(struct msm_vidc_inst *inst, enum msm_vidc_buffer_type buf_type)
 {
 	struct msm_vidc_core *core = NULL;
@@ -3305,6 +3334,15 @@ int msm_vidc_queue_deferred_buffers(struct msm_vidc_inst *inst, enum msm_vidc_bu
 int msm_vidc_buf_queue(struct msm_vidc_inst *inst, struct msm_vidc_buffer *buf)
 {
 	int rc = 0;
+
+	if (inst->capabilities[BOOST_IFRAME].value) {
+		if (is_input_buffer(buf->type) && msm_vidc_is_enc_iframe(inst, buf)) {
+			inst->last_iframe_idx = inst->debug_count.etb;
+			inst->pending_iframe_count++;
+			i_vpr_h(inst, "%s: last_iframe_idx: %d pending_iframe_count: %d\n",
+				__func__, inst->last_iframe_idx, inst->pending_iframe_count);
+		}
+	}
 
 	msm_vidc_scale_power(inst, is_input_buffer(buf->type));
 

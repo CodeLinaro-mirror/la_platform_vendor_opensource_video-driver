@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #include <media/videobuf2-core.h>
@@ -347,6 +347,32 @@ int msm_vidc_adjust_fence_info(void *instance, struct v4l2_ctrl *ctrl)
 			(int)(vidc_finfo.num_tx_fds * sizeof(vidc_finfo.handle[0])),
 			&vidc_finfo.handle[0]);
 	v4l2_fence_info_from_driver(v4l2_finfo, &vidc_finfo);
+
+	return 0;
+}
+
+int msm_vidc_adjust_boost_iframe(void *instance, struct v4l2_ctrl *ctrl)
+{
+	s32 adjusted_value;
+	struct msm_vidc_inst *inst = (struct msm_vidc_inst *)instance;
+	s64 low_latency = -1, rc_type = -1;
+
+	adjusted_value = ctrl ? ctrl->val : inst->capabilities[BOOST_IFRAME].value;
+
+	low_latency = inst->capabilities[LOWLATENCY_MODE].value;
+	if (!low_latency) {
+		adjusted_value = 0;
+		goto exit;
+	}
+
+	rc_type = inst->capabilities[BITRATE_MODE].value;
+	if (rc_type != HFI_RC_CBR_CFR && rc_type != HFI_RC_VBR_CFR) {
+		adjusted_value = 0;
+		goto exit;
+	}
+
+exit:
+	msm_vidc_update_cap_value(inst, BOOST_IFRAME, adjusted_value, __func__);
 
 	return 0;
 }

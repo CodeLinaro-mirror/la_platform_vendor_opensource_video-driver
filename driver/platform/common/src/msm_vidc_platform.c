@@ -4421,6 +4421,8 @@ int msm_vidc_set_req_sync_frame(void *instance,
 	rc = msm_vidc_packetize_control(inst, cap_id, HFI_PAYLOAD_U32_ENUM,
 					&hfi_value, sizeof(u32), __func__);
 
+	inst->last_iframe_idx = inst->debug_count.etb;
+
 	return rc;
 }
 

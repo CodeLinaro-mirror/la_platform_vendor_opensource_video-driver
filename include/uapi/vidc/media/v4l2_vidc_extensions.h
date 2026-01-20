@@ -540,4 +540,7 @@ enum v4l2_mpeg_vidc_hdr_format {
 	VIDC_HDR_FORMAT_VIVID       = 0x2,
 };
 
+/* Control to enable/disable boost I frame */
+#define V4L2_CID_MPEG_VIDC_BOOST_I_FRAME                      (VIDC_BASE + 0x72)
+
 #endif
