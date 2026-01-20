@@ -336,13 +336,13 @@ skip_aon_mvp_noc:
 
 disable_power:
 	/* power down process - core already validated at function entry */
-	rc = call_res_op(core, clk_disable, core, "vcodec_clk");
+	rc = call_res_op(core, clk_disable, core, "vcodec_core");
 	if (rc) {
-		d_vpr_e("%s: disable unprepare vcodec_clk failed\n", __func__);
+		d_vpr_e("%s: disable unprepare vcodec_core failed\n", __func__);
 		rc = 0;
 	}
 
-	rc = call_res_op(core, gdsc_off, core, "vcodec");
+	rc = call_res_op(core, gdsc_off, core, "vcodec0");
 	if (rc) {
 		d_vpr_e("%s: disable regulator vcodec failed\n", __func__);
 		rc = 0;
@@ -350,13 +350,12 @@ disable_power:
 
 	/* video_mvs0_axi_clk (GCC_VIDEO_AXI1) is only used by IRIS2_1P; skip for IRIS2_4P */
 	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
-	rc = call_res_op(core, clk_disable, core, "video_mvs0_axi_clk");
-	if (rc) {
-		d_vpr_e("%s: disable unprepare video_mvs0_axi_clk failed\n", __func__);
-		rc = 0;
+		rc = call_res_op(core, clk_disable, core, "vcodec_bus");
+		if (rc) {
+			d_vpr_e("%s: disable unprepare vcodec_bus failed\n", __func__);
+			rc = 0;
+		}
 	}
-	}
-
 
 	return rc;
 }
@@ -421,22 +420,22 @@ skip_aon_mvp_noc:
 
 	/* Disable VIDEO_CC_VENUS_AHB_CLK clock */
 	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
-		rc = call_res_op(core, clk_disable, core, "iface_clk");
+		rc = call_res_op(core, clk_disable, core, "iface");
 		if (rc) {
-			d_vpr_e("%s: disable unprepare iface_clk failed\n", __func__);
+			d_vpr_e("%s: disable unprepare iface failed\n", __func__);
 			rc = 0;
 		}
 	}
 
-	rc = call_res_op(core, clk_disable, core, "core_clk");
+	rc = call_res_op(core, clk_disable, core, "core");
 	if (rc) {
-		d_vpr_e("%s: disable unprepare core_clk failed\n", __func__);
+		d_vpr_e("%s: disable unprepare core failed\n", __func__);
 		rc = 0;
 	}
 
-	rc = call_res_op(core, clk_disable, core, "video_ctl_axi_clk");
+	rc = call_res_op(core, clk_disable, core, "bus");
 	if (rc) {
-		d_vpr_e("%s: disable unprepare video_ctl_axi_clk failed\n", __func__);
+		d_vpr_e("%s: disable unprepare bus failed\n", __func__);
 		rc = 0;
 	}
 
@@ -446,9 +445,9 @@ skip_aon_mvp_noc:
 		rc = 0;
 	}
 
-	rc = call_res_op(core, gdsc_off, core, "iris-ctl");
+	rc = call_res_op(core, gdsc_off, core, "venus");
 	if (rc) {
-		d_vpr_e("%s: disable regulator iris-ctl failed\n", __func__);
+		d_vpr_e("%s: disable regulator venus failed\n", __func__);
 		rc = 0;
 	}
 	return rc;
@@ -506,7 +505,7 @@ static int __power_on_iris2_controller(struct msm_vidc_core *core)
 		goto fail_regulator;
 	}
 
-	rc = call_res_op(core, gdsc_on, core, "iris-ctl");
+	rc = call_res_op(core, gdsc_on, core, "venus");
 	if (rc)
 		goto fail_regulator;
 
@@ -520,7 +519,7 @@ static int __power_on_iris2_controller(struct msm_vidc_core *core)
 		goto fail_clk_axi;
 	}
 
-	rc = call_res_op(core, clk_enable, core, "video_ctl_axi_clk");
+	rc = call_res_op(core, clk_enable, core, "bus");
 	if (rc)
 		goto fail_clk_axi;
 
@@ -530,24 +529,24 @@ static int __power_on_iris2_controller(struct msm_vidc_core *core)
 		goto fail_clk_controller;
 	}
 
-	rc = call_res_op(core, clk_enable, core, "core_clk");
+	rc = call_res_op(core, clk_enable, core, "core");
 	if (rc)
 		goto fail_clk_controller;
 
 	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
-		rc = call_res_op(core, clk_enable, core, "iface_clk");
+		rc = call_res_op(core, clk_enable, core, "iface");
 		if (rc)
 			goto fail_iface_clk;
 	}
 
 	return 0;
 fail_iface_clk:
-	call_res_op(core, clk_disable, core, "core_clk");
+	call_res_op(core, clk_disable, core, "core");
 fail_clk_controller:
-	call_res_op(core, clk_disable, core, "video_ctl_axi_clk");
+	call_res_op(core, clk_disable, core, "bus");
 fail_clk_axi:
 fail_reset_ahb2axi:
-	call_res_op(core, gdsc_off, core, "iris-ctl");
+	call_res_op(core, gdsc_off, core, "venus");
 fail_regulator:
 	return rc;
 }
@@ -562,7 +561,7 @@ static int __power_on_iris2_hardware(struct msm_vidc_core *core)
 		goto fail_regulator;
 	}
 
-	rc = call_res_op(core, gdsc_on, core, "vcodec");
+	rc = call_res_op(core, gdsc_on, core, "vcodec0");
 	if (rc)
 		goto fail_regulator;
 
@@ -572,12 +571,12 @@ static int __power_on_iris2_hardware(struct msm_vidc_core *core)
 		if (rc)
 			goto fail_sw_ctrl;
 
-		rc = call_res_op(core, clk_enable, core, "video_mvs0_axi_clk");
+		rc = call_res_op(core, clk_enable, core, "vcodec_bus");
 		if (rc)
 			goto fail_clk_axi;
 	}
 
-	rc = call_res_op(core, clk_enable, core, "vcodec_clk");
+	rc = call_res_op(core, clk_enable, core, "vcodec_core");
 	if (rc)
 		goto fail_clk_controller;
 
@@ -588,14 +587,14 @@ static int __power_on_iris2_hardware(struct msm_vidc_core *core)
 	return 0;
 
 fail_power_on_substate:
-	call_res_op(core, clk_disable, core, "vcodec_clk");
+	call_res_op(core, clk_disable, core, "vcodec_core");
 fail_clk_controller:
 	if (core->platform->data.vpu_ver == VPU_VERSION_IRIS2_1P) {
-		call_res_op(core, clk_disable, core, "video_mvs0_axi_clk");
+		call_res_op(core, clk_disable, core, "vcodec_bus");
 	}
 fail_clk_axi:
 fail_sw_ctrl:
-	call_res_op(core, gdsc_off, core, "vcodec");
+	call_res_op(core, gdsc_off, core, "vcodec0");
 fail_regulator:
 	return rc;
 }
