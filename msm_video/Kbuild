@@ -110,6 +110,7 @@ endif
 
 ifeq ($(CONFIG_MSM_VIDC_ART), y)
 LINUXINCLUDE   += -I$(VIDEO_DRIVER_ABS_PATH)/platform/art/inc \
+                  -I$(VIDEO_DRIVER_ABS_PATH)/platform/artlh/inc \
                   -I$(VIDEO_DRIVER_ABS_PATH)/variant/iris5/inc
 endif
 
@@ -207,6 +208,7 @@ msm_video-objs += $(VIDEO_DRIVER_REL_PATH)/platform/canoe/src/msm_vidc_canoe.o \
 endif
 ifeq ($(CONFIG_MSM_VIDC_ART), y)
 msm_video-objs += $(VIDEO_DRIVER_REL_PATH)/platform/art/src/msm_vidc_art.o \
+                  $(VIDEO_DRIVER_REL_PATH)/platform/art/src/msm_vidc_artlh.o \
                   $(VIDEO_DRIVER_REL_PATH)/variant/iris5/src/msm_vidc_buffer_iris5.o \
                   $(VIDEO_DRIVER_REL_PATH)/variant/iris5/src/msm_vidc_power_iris5.o \
                   $(VIDEO_DRIVER_REL_PATH)/variant/iris5/src/msm_vidc_bus_iris5.o \
