@@ -68,6 +68,7 @@
 #endif
 #if defined(CONFIG_MSM_VIDC_ART)
 #include "msm_vidc_art.h"
+#include "msm_vidc_artlh.h"
 #include "msm_vidc_iris5.h"
 #endif
 #if defined(CONFIG_MSM_VIDC_RAVELIN)
