@@ -74,6 +74,10 @@
 #include "msm_vidc_ravelin.h"
 #include "msm_vidc_ar50lt.h"
 #endif
+#if defined(CONFIG_MSM_VIDC_QLI)
+#include "msm_vidc_hamoa.h"
+#include "msm_vidc_iris3.h"
+#endif
 
 #define CAP_TO_8BIT_QP(a) {          \
 	if ((a) < MIN_QP_8BIT)                 \
@@ -248,6 +252,14 @@ static const struct msm_vidc_compat_handle compat_handle[] = {
 #if defined(CONFIG_MSM_VIDC_HAMOA)
 	{
 		.compat                     = "qcom,x1e80100-vidc",
+		.get_platform_data          = msm_vidc_get_platform_data_hamoa,
+		.init_platform              = msm_vidc_init_platform_hamoa,
+		.init_vpu                  = msm_vidc_init_iris3,
+	},
+#endif
+#if defined(CONFIG_MSM_VIDC_QLI)
+	{
+		.compat                     = "qcom,x1e80100-iris",
 		.get_platform_data          = msm_vidc_get_platform_data_hamoa,
 		.init_platform              = msm_vidc_init_platform_hamoa,
 		.init_vpu                  = msm_vidc_init_iris3,
@@ -1006,6 +1018,7 @@ int msm_vidc_v4l2_to_hfi_enum(struct msm_vidc_inst *inst,
 	case AV1_TIER:
 	case BLUR_TYPES:
 	case LOG_VIDEO_ENCODE:
+	case PARTITION_ID:
 		*value = inst->capabilities[cap_id].value;
 		return 0;
 	case LAYER_TYPE:
