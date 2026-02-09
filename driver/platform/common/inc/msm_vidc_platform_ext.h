@@ -43,5 +43,10 @@ int msm_vidc_adjust_csc(void *instance, struct v4l2_ctrl *ctrl);
 int msm_vidc_adjust_csc_custom_matrix(void *instance, struct v4l2_ctrl *ctrl);
 int msm_vidc_adjust_fence_info(void *instance, struct v4l2_ctrl *ctrl);
 int msm_vidc_adjust_boost_iframe(void *instance, struct v4l2_ctrl *ctrl);
-
+int msm_vidc_adjust_vidc_log_level(void *instance, struct v4l2_ctrl *ctrl);
+int msm_vidc_adjust_fw_log_level(void *instance, struct v4l2_ctrl *ctrl);
+int msm_vidc_set_vidc_log_level(void *instance,
+			   enum msm_vidc_inst_capability_type cap_id);
+int msm_vidc_set_fw_log_level(void *instance,
+			   enum msm_vidc_inst_capability_type cap_id);
 #endif

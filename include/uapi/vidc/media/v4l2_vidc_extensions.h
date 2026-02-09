@@ -543,4 +543,10 @@ enum v4l2_mpeg_vidc_hdr_format {
 /* Control to enable/disable boost I frame */
 #define V4L2_CID_MPEG_VIDC_BOOST_I_FRAME                      (VIDC_BASE + 0x72)
 
+/* Control ID to set / get driver log level */
+#define V4L2_CID_MPEG_VIDC_LOG_LEVEL                          (VIDC_BASE + 0x73)
+
+/* Control ID to set / get firmware log level */
+#define V4L2_CID_MPEG_VIDC_FIRMWARE_LOG_LEVEL                 (VIDC_BASE + 0x74)
+
 #endif
