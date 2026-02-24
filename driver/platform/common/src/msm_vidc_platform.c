@@ -83,6 +83,10 @@
 #include "msm_vidc_iris3.h"
 #include "msm_vidc_iris2.h"
 #endif
+#if defined(CONFIG_MSM_VIDC_SHIKRA)
+#include "msm_vidc_shikra.h"
+#include "msm_vidc_ar50lt.h"
+#endif
 
 #define CAP_TO_8BIT_QP(a) {          \
 	if ((a) < MIN_QP_8BIT)                 \
@@ -374,6 +378,14 @@ static const struct msm_vidc_compat_handle compat_handle[] = {
 		.compat                     = "qcom,msm-vidc-ravelin",
 		.get_platform_data          = msm_vidc_get_platform_data_ravelin,
 		.init_platform              = msm_vidc_init_platform_ravelin,
+		.init_vpu                   = msm_vidc_init_ar50lt,
+	},
+#endif
+#if defined(CONFIG_MSM_VIDC_SHIKRA)
+	{
+		.compat                     = "qcom,msm-vidc-shikra",
+		.get_platform_data          = msm_vidc_get_platform_data_shikra,
+		.init_platform              = msm_vidc_init_platform_shikra,
 		.init_vpu                   = msm_vidc_init_ar50lt,
 	},
 #endif
