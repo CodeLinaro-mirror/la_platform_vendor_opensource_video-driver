@@ -4,7 +4,7 @@
  */
 
 #include <dt-bindings/clock/qcom,pebble-gcc.h>
-#include <dt-bindings/clock/qcom,videocc-pebble.h>
+#include <dt-bindings/clock/qcom,pebble-videocc.h>
 
 #include <linux/soc/qcom/llcc-qcom.h>
 #include <soc/qcom/of_common.h>
@@ -2275,7 +2275,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_pebb
 	{ENC_RING_BUFFER_COUNT, ENC, H264,
 		{0},
 		NULL,
-		msm_vidc_set_ring_buffer_count},
+		msm_vidc_set_ring_buffer_count_pebble},
 
 	{SECURE_MODE, ENC | DEC, H264 | HEVC | VP9 | AV1,
 		{0},
@@ -2972,7 +2972,7 @@ static struct pd_table pebble_pd_table[] = {
 
 /* name, clock id, scaling */
 static const struct clk_table pebble_clk_table[] = {
-	{ "gcc_video_axi1_clk",         GCC_VIDEO_AXI1_CLK,         0},
+	{ "gcc_video_axi1_clk",        GCC_VIDEO_AXI0C_CLK,         0},
 	{ "gcc_video_axi0_clk",         GCC_VIDEO_AXI0_CLK,         0},
 	{ "video_cc_mvs0c_freerun_clk", VIDEO_CC_MVS0C_FREERUN_CLK, 0},
 	{ "video_cc_mvs0_freerun_clk",  VIDEO_CC_MVS0_FREERUN_CLK,  0},
