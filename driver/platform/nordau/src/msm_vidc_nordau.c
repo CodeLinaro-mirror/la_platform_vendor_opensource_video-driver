@@ -333,6 +333,8 @@ static struct msm_platform_core_capability core_data_nordau[] = {
 	{SUPPORTS_REQUESTS, 1},
 	{SUPPORTS_FREEZE, 0},
 	{NUM_VPU, 1},
+	{DYNAMIC_CORE_SWITCH, 1},
+	{MULTI_CORE, 1},
 	{SKIP_DELAYED_UNMAP, 1},
 };
 
