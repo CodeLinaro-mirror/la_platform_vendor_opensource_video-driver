@@ -62,6 +62,11 @@ static inline bool is_secure_session(struct msm_vidc_inst *inst)
 	return !!(inst->capabilities[SECURE_MODE].value);
 }
 
+static inline bool is_c2pa_session(struct msm_vidc_inst *inst)
+{
+	return !!(inst->capabilities[C2PA_MODE].value);
+}
+
 static inline bool is_input_buffer(enum msm_vidc_buffer_type buffer_type)
 {
 	return buffer_type == MSM_VIDC_BUF_INPUT;
@@ -469,9 +474,16 @@ static inline bool is_session_error(struct msm_vidc_inst *inst)
 
 static inline bool is_secure_region(enum msm_vidc_buffer_region region)
 {
-	return !(region & MSM_VIDC_NON_SECURE ||
-		 region & MSM_VIDC_NON_SECURE_BITSTREAM ||
-		 region & MSM_VIDC_NON_SECURE_PIXEL);
+	return (region & MSM_VIDC_SECURE_NONPIXEL ||
+		region & MSM_VIDC_SECURE_BITSTREAM ||
+		region & MSM_VIDC_SECURE_PIXEL);
+}
+
+static inline bool is_c2pa_region(enum msm_vidc_buffer_region region)
+{
+	return (region & MSM_VIDC_C2PA_NONPIXEL ||
+		region & MSM_VIDC_C2PA_PIXEL ||
+		region & MSM_VIDC_C2PA_BITSTREAM);
 }
 
 static inline bool is_enc_slice_delivery_mode(struct msm_vidc_inst *inst)

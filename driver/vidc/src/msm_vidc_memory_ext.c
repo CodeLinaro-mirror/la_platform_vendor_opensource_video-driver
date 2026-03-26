@@ -79,6 +79,11 @@ static struct dma_buf_attachment *msm_vidc_dma_buf_attach_ext(struct msm_vidc_co
 	if (is_sys_cache_present(core))
 		attach->dma_map_attrs |= 0UL /*TODO: define DMA_ATTR_IOMMU_USE_UPSTREAM_HINT*/;
 
+	/* add proxy map attribute for c2pa buffer */
+	if (cb->region & MSM_VIDC_C2PA_NONPIXEL || cb->region & MSM_VIDC_C2PA_BITSTREAM ||
+	    cb->region & MSM_VIDC_C2PA_PIXEL)
+		attach->dma_map_attrs |= DMA_ATTR_QTI_SMMU_PROXY_MAP;
+
 	return attach;
 }
 
@@ -140,7 +145,11 @@ static int msm_vidc_memory_alloc_ext(struct msm_vidc_core *core, struct msm_vidc
 
 	size = ALIGN(mem->size, SZ_4K);
 
-	if (mem->secure) {
+	if (mem->c2pa) {
+		heap_name = "qcom,system";
+		/* c2pa buffers need to be aligned by 2MB */
+		size = ALIGN(mem->size, 2 * 1024 * 1024);
+	} else if (mem->secure) {
 		switch (mem->region) {
 		case MSM_VIDC_SECURE_PIXEL:
 			heap_name = "qcom,secure-pixel";
@@ -177,7 +186,8 @@ static int msm_vidc_memory_alloc_ext(struct msm_vidc_core *core, struct msm_vidc
 		goto error;
 	}
 
-	if (mem->secure && mem->type == MSM_VIDC_BUF_BIN) {
+	if (mem->secure && mem->type == MSM_VIDC_BUF_BIN &&
+	    !mem->c2pa) {
 		vmids[0] = VMID_CP_BITSTREAM;
 		perms[0] = PERM_READ | PERM_WRITE;
 
@@ -345,6 +355,22 @@ exit:
 	return rc;
 }
 
+static u32 get_c2pa_region(u32 region)
+{
+	/*
+	 * c2pa session is same as secure except C2PA regions used
+	 * instead of SECURE regions
+	 */
+	if (region == MSM_VIDC_SECURE_NONPIXEL)
+		region = MSM_VIDC_C2PA_NONPIXEL;
+	else if (region == MSM_VIDC_SECURE_PIXEL)
+		region = MSM_VIDC_C2PA_PIXEL;
+	else if (region == MSM_VIDC_SECURE_BITSTREAM)
+		region = MSM_VIDC_C2PA_BITSTREAM;
+
+	return region;
+}
+
 static u32 msm_vidc_buffer_region_ext(struct msm_vidc_inst *inst,
 	enum msm_vidc_buffer_type buffer_type)
 {
@@ -429,6 +455,8 @@ static u32 msm_vidc_buffer_region_ext(struct msm_vidc_inst *inst,
 				__func__, buffer_type);
 		}
 	}
+	if (is_c2pa_session(inst))
+		region = get_c2pa_region(region);
 
 	return region;
 }
