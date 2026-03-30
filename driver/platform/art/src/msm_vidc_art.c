@@ -4530,6 +4530,7 @@ static const struct msm_vidc_platform_data art_data = {
 	.fwname = "vpu50_2v.mbn",
 	.pas_id = 9,
 	.supports_mmrm = 1,
+	.mpam_notifier = 1,
 
 	/* caps related resorces */
 	.core_data = core_data_art,
