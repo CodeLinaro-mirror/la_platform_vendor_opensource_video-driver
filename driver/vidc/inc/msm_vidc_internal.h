@@ -86,6 +86,12 @@ enum msm_vidc_log_encode_mode {
 	MSM_VIDC_LOG_VIDEO_TYPE_SDR  = 0x2,
 };
 
+enum msm_vidc_cac_mode {
+	MSM_VIDC_CAC_MODE_HIGH    = 0x0,
+	MSM_VIDC_CAC_MODE_MED    = 0x1,
+	MSM_VIDC_CAC_MODE_LOW    = 0x2,
+};
+
 #define MSM_VIDC_METADATA_SIZE             (4 * 4096) /* 16 KB */
 #define ENCODE_INPUT_METADATA_SIZE         (512 * 4096) /* 2 MB */
 #define DECODE_INPUT_METADATA_SIZE         MSM_VIDC_METADATA_SIZE
@@ -131,6 +137,8 @@ enum msm_vidc_log_encode_mode {
 #define MIN_AVC_SLICE_WIDTH                 192
 #define MIN_SLICE_HEIGHT                    128
 #define MAX_BITRATE_BOOST                    25
+#define MAX_BITRATE_BOOST_IRIS5             200
+#define DEFAULT_BITRATE_BOOST_IRIS5          25
 #define MAX_SUPPORTED_MIN_QUALITY            70
 #define MIN_CHROMA_QP_OFFSET                -12
 #define MAX_CHROMA_QP_OFFSET                  0
@@ -329,6 +337,7 @@ enum msm_vidc_log_encode_mode {
 	CAP(ALL_INTRA)                            \
 	CAP(MIN_QUALITY)                          \
 	CAP(CONTENT_ADAPTIVE_CODING)              \
+	CAP(CONTENT_ADAPTIVE_CODING_MODE)         \
 	CAP(BLUR_TYPES)                           \
 	CAP(REQUEST_PREPROCESS)                   \
 	CAP(SLICE_MODE)                           \
