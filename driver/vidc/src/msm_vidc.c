@@ -911,7 +911,8 @@ void *msm_vidc_open(struct msm_vidc_core *core, u32 session_type, struct file *f
 
 	rc = msm_vidc_session_open(inst);
 	if (rc) {
-		msm_vidc_core_deinit(core, true);
+		if (!core->full_virtualization_data.virtualization_en)
+			msm_vidc_core_deinit(core, true);
 		goto fail_session_open;
 	}
 
