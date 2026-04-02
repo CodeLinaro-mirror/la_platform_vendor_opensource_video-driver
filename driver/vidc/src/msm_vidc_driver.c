@@ -4745,6 +4745,15 @@ int msm_vidc_inst_timeout(struct msm_vidc_inst *inst)
 
 	core_lock(core, __func__);
 	/*
+	 * In case of hw virtualization, set session state to error
+	 * and wait for pvm to perform cleanup.
+	 */
+	if (core->full_virtualization_data.virtualization_en) {
+		msm_vidc_change_state(inst, MSM_VIDC_ERROR, __func__);
+		goto unlock;
+	}
+
+	/*
 	 * All sessions will be removed from core list in core deinit,
 	 * do not deinit core from a session which is not present in
 	 * core list.
