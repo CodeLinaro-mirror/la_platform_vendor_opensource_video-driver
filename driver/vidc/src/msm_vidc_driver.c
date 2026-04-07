@@ -6268,8 +6268,8 @@ static int msm_vidc_check_max_sessions(struct msm_vidc_inst *inst)
 			continue;
 
 		if (is_decode_session(i)) {
-			width = i->fmts[INPUT_PORT].fmt.pix_mp.width;
-			height = i->fmts[INPUT_PORT].fmt.pix_mp.height;
+			width = max(i->fmts[INPUT_PORT].fmt.pix_mp.width, i->crop.width);
+			height = max(i->fmts[INPUT_PORT].fmt.pix_mp.height, i->crop.height);
 		} else if (is_encode_session(i)) {
 			width = i->crop.width;
 			height = i->crop.height;
