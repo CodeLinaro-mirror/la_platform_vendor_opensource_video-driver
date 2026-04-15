@@ -126,6 +126,7 @@ struct msm_vidc_core {
 	const struct msm_vidc_fence_ops       *fence_ops;
 	u32                                    header_id;
 	u32                                    packet_id;
+	u32                                    session_id;
 	u32                                    sys_init_id;
 	struct msm_vidc_synx_fence_data        synx_fence_data;
 	u32                                    irq;
