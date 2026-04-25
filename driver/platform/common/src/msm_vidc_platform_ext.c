@@ -376,3 +376,48 @@ exit:
 
 	return 0;
 }
+
+int msm_vidc_adjust_vidc_log_level(void *instance, struct v4l2_ctrl *ctrl)
+{
+	struct msm_vidc_inst *inst = (struct msm_vidc_inst *)instance;
+
+	u32 vidc_log_lvl = ctrl ? ctrl->val :
+				 inst->capabilities[VIDC_LOG_LEVEL].value;
+
+	msm_vidc_update_cap_value(inst, VIDC_LOG_LEVEL, vidc_log_lvl, __func__);
+
+	return 0;
+}
+
+int msm_vidc_adjust_fw_log_level(void *instance, struct v4l2_ctrl *ctrl)
+{
+	struct msm_vidc_inst *inst = (struct msm_vidc_inst *)instance;
+
+	u32 fw_log_lvl = ctrl ? ctrl->val : inst->capabilities[FW_LOG_LEVEL].value;
+
+	msm_vidc_update_cap_value(inst, FW_LOG_LEVEL, fw_log_lvl, __func__);
+
+	return 0;
+}
+
+int msm_vidc_set_vidc_log_level(void *instance,
+				   enum msm_vidc_inst_capability_type cap_id)
+{
+	struct msm_vidc_inst *inst = (struct msm_vidc_inst *)instance;
+
+	if (inst->capabilities[cap_id].flags & CAP_FLAG_CLIENT_SET)
+		msm_vidc_debug = inst->capabilities[cap_id].value;
+
+	return 0;
+}
+
+int msm_vidc_set_fw_log_level(void *instance,
+				   enum msm_vidc_inst_capability_type cap_id)
+{
+	struct msm_vidc_inst *inst = (struct msm_vidc_inst *)instance;
+
+	if (inst->capabilities[cap_id].flags & CAP_FLAG_CLIENT_SET)
+		msm_fw_debug = inst->capabilities[cap_id].value;
+
+	return 0;
+}

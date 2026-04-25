@@ -475,6 +475,8 @@ enum msm_vidc_hdr_format {
 	CAP(LOG_VIDEO_ENCODE)                     \
 	CAP(PARTITION_ID)                         \
 	CAP(BOOST_IFRAME)                         \
+	CAP(VIDC_LOG_LEVEL)                      \
+	CAP(FW_LOG_LEVEL)                          \
 	CAP(INST_CAP_MAX)                         \
 }
 
