@@ -2626,6 +2626,8 @@ int msm_vidc_adjust_bitrate(void *instance, struct v4l2_ctrl *ctrl)
 		 * any of layer bitrate controls.
 		 */
 		adjusted_value = ctrl ? ctrl->val : inst->capabilities[BIT_RATE].value;
+		max_bitrate = msm_vidc_get_max_bitrate(inst);
+		adjusted_value = min_t(s64, adjusted_value, (s64)max_bitrate);
 		msm_vidc_update_cap_value(inst, BIT_RATE, adjusted_value, __func__);
 
 		return 0;
