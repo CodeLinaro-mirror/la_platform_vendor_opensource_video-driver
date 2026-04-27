@@ -730,6 +730,9 @@ err_tzbsp_suspend:
 int __resume(struct msm_vidc_core *core)
 {
 	int rc = 0;
+	bool resumed = false;
+	struct msm_vidc_inst *inst = NULL;
+	u64 now_ns = 0;
 
 	if (is_core_sub_state(core, CORE_SUBSTATE_POWER_ENABLE)) {
 		goto exit;
@@ -814,8 +817,28 @@ int __resume(struct msm_vidc_core *core)
 		rc = 0;
 	}
 
+	resumed = true;
 	d_vpr_h("Resumed from power collapse\n");
 exit:
+	/*
+	 * Accumulate batch PC suspend time for any decode instance that was
+	 * suspended. Only do this when we actually resumed (not when HW was
+	 * already on), so that core lock is guaranteed held by the caller
+	 * (verified by __strict_check above) and the iteration is safe.
+	 */
+	if (!rc && resumed && (msm_vidc_debug & VIDC_PERF)) {
+		now_ns = ktime_get_ns();
+		list_for_each_entry(inst, &core->instances, list) {
+			if (!is_decode_session(inst))
+				continue;
+			if (!inst->decode_batch.pc_suspend_start_ns)
+				continue;
+			inst->decode_batch.pc_total_time_us +=
+				div_u64(now_ns - inst->decode_batch.pc_suspend_start_ns,
+					1000);
+			inst->decode_batch.pc_suspend_start_ns = 0;
+		}
+	}
 	/* Don't reset skip_pc_count for SYS_PC_PREP cmd */
 	//if (core->last_packet_type != HFI_CMD_SYS_PC_PREP)
 	//	core->skip_pc_count = 0;

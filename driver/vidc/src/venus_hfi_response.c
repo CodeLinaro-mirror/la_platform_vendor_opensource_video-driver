@@ -2403,6 +2403,22 @@ static int handle_property_without_payload(struct msm_vidc_inst *inst,
 		i_vpr_h(inst, "received no_output property\n");
 		inst->hfi_frame_info.no_output = 1;
 		break;
+	case HFI_PROP_WAIT_FOR_RAW_BUFFER:
+		/*
+		 * Firmware notifies host that no free RAW buffers are available.
+		 * Enable input batching so that the next input buffers are held
+		 * and queued together with the next output batch.
+		 * Defer power collapse until the first O/P buffer of the new
+		 * batch is queued, so that the HW is suspended only after the
+		 * client has started providing new RAW buffers.
+		 */
+		if (inst->decode_batch.batch_pc_enable) {
+			i_vpr_h(inst, "%s: fw waiting for raw buffers, deferring power collapse\n",
+				__func__);
+			inst->decode_batch.batch_ip_enable = true;
+			inst->decode_batch.try_suspend = true;
+		}
+		break;
 	default:
 		i_vpr_e(inst, "%s: invalid property %#x\n",
 			__func__, pkt->type);
