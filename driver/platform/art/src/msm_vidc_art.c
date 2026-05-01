@@ -3202,9 +3202,11 @@ static const struct subcache_table art_subcache_table[] = {
 
 /* name, start, size, secure, dma_coherant, region, dma_mask */
 const struct context_bank_table art_context_bank_table[] = {
-	{"qcom,vidc,cb-sec-non-pxl",    0x01000000, 0x24800000, 1, 0,
+	{"qcom,vidc,cb-c2pa-non-pxl",   0x01000000, 0x0c000000, 1, 1,
+		MSM_VIDC_C2PA_NONPIXEL,        0 },
+	{"qcom,vidc,cb-sec-non-pxl",    0x0d000000, 0x25000000, 1, 0,
 		MSM_VIDC_SECURE_NONPIXEL,      0 },
-	{"qcom,vidc,cb-ns",             0x25800000, 0xda400000, 0, 1,
+	{"qcom,vidc,cb-ns",             0x32000000, 0xcdc00000, 0, 1,
 		MSM_VIDC_NON_SECURE,           0 },
 	{"qcom,vidc,cb-ns-bitstream",   0x00100000, 0xffb00000, 0, 1,
 		MSM_VIDC_NON_SECURE_BITSTREAM, 0 },
@@ -3214,6 +3216,10 @@ const struct context_bank_table art_context_bank_table[] = {
 		MSM_VIDC_SECURE_PIXEL,         0 },
 	{"qcom,vidc,cb-sec-bitstream",  0x00100000, 0xffb00000, 1, 0,
 		MSM_VIDC_SECURE_BITSTREAM,     0 },
+	{"qcom,vidc,cb-c2pa-pxl",       0x00100000, 0xffb00000, 1, 1,
+		MSM_VIDC_C2PA_PIXEL,           0 },
+	{"qcom,vidc,cb-c2pa-bitstream", 0x00100000, 0xffb00000, 1, 1,
+		MSM_VIDC_C2PA_BITSTREAM,       0 },
 };
 
 /* register, value, mask */
