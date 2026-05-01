@@ -1474,6 +1474,11 @@ static int msm_vdec_read_input_subcr_params(struct msm_vidc_inst *inst)
 	full_range = (subsc_params.color_info & 0x2000000) >> 25;
 	video_signal_type_present_flag =
 		(subsc_params.color_info & 0x20000000) >> 29;
+	i_vpr_h(inst,
+		"%s: video_signal_type_present_flag %d, colour_description_present_flag %d, matrix_coeff %d, xfer_char %d, primaries %d, full_range %d\n",
+		__func__, video_signal_type_present_flag,
+		colour_description_present_flag, matrix_coeff, transfer_char,
+		primaries, full_range);
 
 	inst->fmts[OUTPUT_PORT].fmt.pix_mp.colorspace = V4L2_COLORSPACE_DEFAULT;
 	inst->fmts[OUTPUT_PORT].fmt.pix_mp.xfer_func = V4L2_XFER_FUNC_DEFAULT;
@@ -1500,6 +1505,20 @@ static int msm_vdec_read_input_subcr_params(struct msm_vidc_inst *inst)
 	} else {
 		i_vpr_h(inst, "%s: video_signal type is not present\n",
 			__func__);
+	}
+
+	if (inst->codec == MSM_VIDC_VVC) {
+		if (colour_description_present_flag) {
+			inst->fmts[OUTPUT_PORT].fmt.pix_mp.quantization =
+				full_range ? V4L2_QUANTIZATION_FULL_RANGE :
+				V4L2_QUANTIZATION_LIM_RANGE;
+			inst->fmts[OUTPUT_PORT].fmt.pix_mp.colorspace =
+				v4l2_color_primaries_from_driver(inst, primaries, __func__);
+			inst->fmts[OUTPUT_PORT].fmt.pix_mp.xfer_func =
+				v4l2_transfer_char_from_driver(inst, transfer_char, __func__);
+			inst->fmts[OUTPUT_PORT].fmt.pix_mp.ycbcr_enc =
+				v4l2_matrix_coeff_from_driver(inst, matrix_coeff, __func__);
+		}
 	}
 
 	/* align input port color info with output port */
