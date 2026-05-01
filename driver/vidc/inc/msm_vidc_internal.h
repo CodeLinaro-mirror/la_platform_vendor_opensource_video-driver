@@ -287,6 +287,7 @@ enum msm_vidc_hdr_format {
 	CAP(META_SEI_MASTERING_DISP)              \
 	CAP(META_SEI_CLL)                         \
 	CAP(META_HDR10PLUS)                       \
+	CAP(META_SEI_USERDATA_UNREGISTERED)       \
 	CAP(META_BUF_TAG)                         \
 	CAP(META_DPB_TAG_LIST)                    \
 	CAP(META_SUBFRAME_OUTPUT)                 \
