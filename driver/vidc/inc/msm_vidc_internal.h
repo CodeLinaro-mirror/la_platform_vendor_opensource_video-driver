@@ -380,6 +380,7 @@ enum msm_vidc_hdr_format {
 	CAP(ENC_RING_BUFFER_COUNT)                \
 	CAP(CLIENT_ID)                            \
 	CAP(SECURE_MODE)                          \
+	CAP(C2PA_MODE)                            \
 	CAP(OUTPUT_TX_FENCE_ID)                   \
 	CAP(INPUT_RX_FENCE_FD)                    \
 	CAP(OUTPUT_TX_FENCE_FD)                   \
@@ -586,7 +587,10 @@ enum msm_vidc_buffer_region {
 	MSM_VIDC_SECURE_NONPIXEL                = BIT(4),
 	MSM_VIDC_SECURE_BITSTREAM               = BIT(5),
 	MSM_VIDC_SECURE_PIXEL                   = BIT(6),
-	MSM_VIDC_REGION_MAX                     = BIT(7),
+	MSM_VIDC_C2PA_NONPIXEL                  = BIT(7),
+	MSM_VIDC_C2PA_BITSTREAM                 = BIT(8),
+	MSM_VIDC_C2PA_PIXEL                     = BIT(9),
+	MSM_VIDC_REGION_MAX                     = BIT(10),
 };
 
 enum msm_vidc_device_region FOREACH_DEVICE_REGION(GENERATE_MSM_VIDC_ENUM);
@@ -1072,6 +1076,7 @@ struct msm_vidc_mem {
 	u8                          secure:1;
 	u8                          map_kernel:1;
 	u8                          delayed_unmap:1;
+	u8                          c2pa:1;
 	struct dma_buf             *dmabuf;
 #if (KERNEL_VERSION(5, 18, 0) <= LINUX_VERSION_CODE)
 	struct iosys_map            dmabuf_map;

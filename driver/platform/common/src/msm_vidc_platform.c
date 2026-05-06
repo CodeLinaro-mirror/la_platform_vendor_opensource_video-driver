@@ -1210,6 +1210,23 @@ int msm_vidc_packetize_control(struct msm_vidc_inst *inst,
 
 /*********************** Control Adjust functions ****************************/
 
+int msm_vidc_adjust_secure_mode(void *instance, struct v4l2_ctrl *ctrl)
+{
+	s32 adjusted_value;
+	struct msm_vidc_inst *inst = (struct msm_vidc_inst *)instance;
+
+	adjusted_value = ctrl ? ctrl->val :
+	       inst->capabilities[SECURE_MODE].value;
+
+	/* enable secure mode for c2pa sessions */
+	if (inst->capabilities[C2PA_MODE].value)
+		adjusted_value = 1;
+
+	msm_vidc_update_cap_value(inst, SECURE_MODE, adjusted_value, __func__);
+
+	return 0;
+}
+
 int msm_vidc_adjust_entropy_mode(void *instance, struct v4l2_ctrl *ctrl)
 {
 	s32 adjusted_value;

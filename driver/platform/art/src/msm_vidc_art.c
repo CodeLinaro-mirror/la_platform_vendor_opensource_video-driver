@@ -353,6 +353,10 @@ static struct msm_platform_inst_capability instance_cap_data_art[] = {
 		HFI_PROP_SECURE,
 		CAP_FLAG_NONE},
 
+	{C2PA_MODE, ENC, H264 | HEVC,
+		0, 1, 1, 0,
+		V4L2_CID_MPEG_VIDC_C2PA_MODE},
+
 	/*
 	 * Client will enable V4L2_CID_MPEG_VIDC_METADATA_OUTPUT_TX_FENCE
 	 * to get fence_id in input metadata buffer done.
@@ -2297,9 +2301,14 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_art[
 		msm_vidc_adjust_partition_id_iris5,
 		msm_vidc_set_u32},
 
+	{C2PA_MODE, ENC, H264 | HEVC,
+		{SECURE_MODE},
+		NULL,
+		NULL},
+
 	{SECURE_MODE, ENC | DEC, H264 | HEVC | VVC | VP9 | AV1 | APV,
 		{0},
-		NULL,
+		msm_vidc_adjust_secure_mode,
 		msm_vidc_set_u32},
 
 	{FENCE_INFO, DEC | ENC, CODECS_ALL,
