@@ -248,6 +248,12 @@ int msm_vidc_mem_protect_video_regions_v2(struct msm_vidc_core *core)
 		rc = qcom_scm_mem_protect_video_var(region, 0, start, size);
 		if (rc) {
 			d_vpr_e("%s Failed to protect memory(%d)\n", __func__, rc);
+			if (region == VIDEO_REGION_VM0_C2PA_NP_ID) {
+				d_vpr_e("%s: temporarily ignore the error for C2PA_NP_ID\n",
+					__func__);
+				rc = 0;
+				continue;
+			}
 			return rc;
 		}
 
