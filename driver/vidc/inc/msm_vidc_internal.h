@@ -500,6 +500,7 @@ enum msm_vidc_hdr_format {
 	BUF_TYPE(PERSIST)                         \
 	BUF_TYPE(VPSS)                            \
 	BUF_TYPE(PARTIAL_DATA)                    \
+	BUF_TYPE(PERSIST_COMV)                    \
 }
 
 #define FOREACH_ALLOW(ALLOW) {                    \
@@ -734,6 +735,7 @@ enum msm_vidc_core_capability_type {
 	SUPPORTS_FREEZE,
 	SUPPORTS_MINIDUMP,
 	SUPPORTS_DEEPSLEEP,
+	BITSTREAM_COMV,
 	NUM_VPU,
 	SKIP_DELAYED_UNMAP,
 	SUPPORTS_CROP_SCALING,

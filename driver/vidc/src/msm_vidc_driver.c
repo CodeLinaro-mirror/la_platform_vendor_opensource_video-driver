@@ -1098,6 +1098,8 @@ struct msm_vidc_buffers *msm_vidc_get_buffers(
 		return &inst->buffers.dpb;
 	case MSM_VIDC_BUF_PERSIST:
 		return &inst->buffers.persist;
+	case MSM_VIDC_BUF_PERSIST_COMV:
+		return &inst->buffers.persist_comv;
 	case MSM_VIDC_BUF_VPSS:
 		return &inst->buffers.vpss;
 	case MSM_VIDC_BUF_PARTIAL_DATA:
@@ -1130,6 +1132,8 @@ struct msm_vidc_mem_list *msm_vidc_get_mem_info(
 		return &inst->mem_info.dpb;
 	case MSM_VIDC_BUF_PERSIST:
 		return &inst->mem_info.persist;
+	case MSM_VIDC_BUF_PERSIST_COMV:
+		return &inst->mem_info.persist_comv;
 	case MSM_VIDC_BUF_VPSS:
 		return &inst->mem_info.vpss;
 	case MSM_VIDC_BUF_PARTIAL_DATA:
@@ -4105,6 +4109,22 @@ int msm_vidc_session_set_codec(struct msm_vidc_inst *inst)
 	int rc = 0;
 
 	rc = venus_hfi_session_set_codec(inst);
+	if (rc)
+		return rc;
+
+	return 0;
+}
+
+int msm_vidc_session_set_persist_comv(struct msm_vidc_inst *inst)
+{
+	int rc = 0;
+
+	if (!inst) {
+		d_vpr_e("%s: invalid params\n", __func__);
+		return -EINVAL;
+	}
+
+	rc = venus_hfi_session_set_persist_comv(inst);
 	if (rc)
 		return rc;
 

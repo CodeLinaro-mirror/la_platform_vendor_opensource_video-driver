@@ -371,17 +371,16 @@ static u32 get_c2pa_region(u32 region)
 	return region;
 }
 
-static u32 msm_vidc_buffer_region_ext(struct msm_vidc_inst *inst,
+static u32 msm_vidc_buffer_non_secure_region(struct msm_vidc_inst *inst,
 	enum msm_vidc_buffer_type buffer_type)
 {
 	struct msm_vidc_core *core = inst->core;
 	u32 region = MSM_VIDC_NON_SECURE;
 
-	if (!is_secure_session(inst)) {
-		if (is_crc_enabled(core))
-			return MSM_VIDC_NON_SECURE;
+	if (is_crc_enabled(core))
+		return MSM_VIDC_NON_SECURE;
 
-		switch (buffer_type) {
+	switch (buffer_type) {
 		case MSM_VIDC_BUF_ARP:
 			region = MSM_VIDC_NON_SECURE;
 			break;
@@ -407,18 +406,34 @@ static u32 msm_vidc_buffer_region_ext(struct msm_vidc_inst *inst,
 			break;
 		case MSM_VIDC_BUF_INPUT_META:
 		case MSM_VIDC_BUF_OUTPUT_META:
-		case MSM_VIDC_BUF_COMV:
 		case MSM_VIDC_BUF_NON_COMV:
 		case MSM_VIDC_BUF_LINE:
 		case MSM_VIDC_BUF_PERSIST:
 			region = MSM_VIDC_NON_SECURE;
 			break;
+		case MSM_VIDC_BUF_COMV:
+			if (is_comv_bitstream_cb(inst))
+				region = MSM_VIDC_NON_SECURE_BITSTREAM;
+			else
+				region = MSM_VIDC_NON_SECURE;
+			break;
+		case MSM_VIDC_BUF_PERSIST_COMV:
+			region = MSM_VIDC_NON_SECURE_BITSTREAM;
+			break;
 		default:
 			i_vpr_e(inst, "%s: invalid driver buffer type %d\n",
 				__func__, buffer_type);
-		}
-	} else {
-		switch (buffer_type) {
+	}
+
+	return region;
+}
+
+static u32 msm_vidc_buffer_secure_region(struct msm_vidc_inst *inst,
+	enum msm_vidc_buffer_type buffer_type)
+{
+	u32 region = MSM_VIDC_NON_SECURE;
+
+	switch (buffer_type) {
 		case MSM_VIDC_BUF_INPUT:
 			if (is_encode_session(inst))
 				region = MSM_VIDC_SECURE_PIXEL;
@@ -451,14 +466,22 @@ static u32 msm_vidc_buffer_region_ext(struct msm_vidc_inst *inst,
 			region = MSM_VIDC_SECURE_NONPIXEL;
 			break;
 		default:
-			i_vpr_e(inst, "%s: invalid driver buffer type %d\n",
-				__func__, buffer_type);
-		}
+		i_vpr_e(inst, "%s: invalid driver buffer type %d\n",
+			__func__, buffer_type);
 	}
 	if (is_c2pa_session(inst))
 		region = get_c2pa_region(region);
 
 	return region;
+}
+
+static u32 msm_vidc_buffer_region_ext(struct msm_vidc_inst *inst,
+	enum msm_vidc_buffer_type buffer_type)
+{
+	if (!is_secure_session(inst))
+		return msm_vidc_buffer_non_secure_region(inst, buffer_type);
+	else
+		return msm_vidc_buffer_secure_region(inst, buffer_type);
 }
 
 static int msm_vidc_memory_alloc_map_ext(struct msm_vidc_core *core, struct msm_vidc_mem *mem)
