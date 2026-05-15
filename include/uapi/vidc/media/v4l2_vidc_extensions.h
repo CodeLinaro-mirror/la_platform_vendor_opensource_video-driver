@@ -552,4 +552,7 @@ enum v4l2_mpeg_vidc_hdr_format {
 /* Control to enable/disable sei userdata unregistered metadata */
 #define V4L2_CID_MPEG_VIDC_METADATA_SEI_USERDATA_UNREGISTERED   (VIDC_BASE + 0x75)
 
+/* Control to set/get c2pa mode */
+#define V4L2_CID_MPEG_VIDC_C2PA_MODE                          (VIDC_BASE + 0x76)
+
 #endif

@@ -910,6 +910,9 @@ int msm_vidc_adjust_partition_id_iris5(void *instance, struct v4l2_ctrl *ctrl)
 	if (inst->capabilities[SECURE_MODE].value)
 		adjusted_value = 1; //HFI_PARTITION_ID_1
 
+	if (is_c2pa_session(inst))
+		adjusted_value = 3; //HFI_PARTITION_ID_3
+
 	if (is_crc_enabled(core))
 		adjusted_value = 7; //HFI_PARTITION_ID_7
 
