@@ -2324,11 +2324,12 @@ static const char * const kodiak_opp_pd_table[] = { "cx", NULL };
 
 /* name, clock id, scaling */
 static const struct clk_table kodiak_clk_table[] = {
-	{ "bus",			VIDEO_CC_MVSC_CTL_AXI_CLK,	0},
-	{ "vcodec_bus",			VIDEO_CC_MVS0_AXI_CLK,		0},
-	{ "core",			VIDEO_CC_MVS0_CORE_CLK,		0},
-	{ "vcodec_core",		VIDEO_CC_MVS0_CORE_CLK,		0},
-	{ "iface",			VIDEO_CC_VENUS_AHB_CLK,		0},
+	{ "bus",			VIDEO_CC_MVSC_CTL_AXI_CLK,		0},
+	{ "vcodec_bus",			VIDEO_CC_MVS0_AXI_CLK,			0},
+	{ "iface",			VIDEO_CC_VENUS_AHB_CLK,			0},
+	{ "core",			VIDEO_CC_MVSC_CORE_CLK,			0},
+	{ "vcodec_core",		VIDEO_CC_MVS0_CORE_CLK,			1,
+	  (u64[]) {460000048, 424000000, 335000000, 240000000, 133330000},      5},
 };
 
 const struct context_bank_table kodiak_context_bank_table[] = {
