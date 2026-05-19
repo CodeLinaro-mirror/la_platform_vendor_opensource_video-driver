@@ -5,6 +5,7 @@
  */
 
 #include <linux/delay.h>
+#include <linux/version.h>
 #include <linux/iommu.h>
 #include <linux/string.h>
 #include <linux/workqueue.h>
@@ -4460,8 +4461,12 @@ int msm_vidc_init_instance_caps(struct msm_vidc_core *core)
 	core->dec_codecs_count = dec_codecs_count;
 
 	codecs_count = enc_codecs_count + dec_codecs_count;
+#if (KERNEL_VERSION(7, 0, 0) <= LINUX_VERSION_CODE)
+	core->inst_caps = kvzalloc_objs(struct msm_vidc_inst_capability, codecs_count, GFP_KERNEL);
+#else
 	core->inst_caps = kvcalloc(codecs_count,
 			sizeof(struct msm_vidc_inst_capability), GFP_KERNEL);
+#endif
 	if (!core->inst_caps) {
 		d_vpr_e("%s: failed to alloc memory for instance caps\n", __func__);
 		rc = -ENOMEM;
