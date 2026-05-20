@@ -152,8 +152,33 @@ static ssize_t sku_version_show(struct device *dev,
 
 static DEVICE_ATTR_RO(sku_version);
 
+static ssize_t vvc_disabled_show(struct device *dev,
+		struct device_attribute *attr, char *buf)
+{
+	struct msm_vidc_core *core;
+
+	/*
+	 * Default vvc_disabled: 0 (VVC enabled)
+	 * driver possibly not probed yet or not the main device.
+	 */
+	if (!dev || !dev->driver)
+		return scnprintf(buf, PAGE_SIZE, "%d", 0);
+
+	core = dev_get_drvdata(dev);
+	if (!core || !core->platform) {
+		d_vpr_e("%s: invalid core\n", __func__);
+		return scnprintf(buf, PAGE_SIZE, "%d", 0);
+	}
+
+	return scnprintf(buf, PAGE_SIZE, "%d",
+			core->platform->data.vvc_disabled);
+}
+
+static DEVICE_ATTR_RO(vvc_disabled);
+
 static struct attribute *msm_vidc_core_attrs[] = {
 	&dev_attr_sku_version.attr,
+	&dev_attr_vvc_disabled.attr,
 	NULL
 };
 
