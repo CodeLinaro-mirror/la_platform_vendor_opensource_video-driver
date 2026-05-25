@@ -84,6 +84,10 @@
 #include "msm_vidc_iris3.h"
 #include "msm_vidc_iris2.h"
 #endif
+#if defined(CONFIG_MSM_VIDC_BOURTZI)
+#include "msm_vidc_bourtzi.h"
+#include "msm_vidc_ar50lt.h"
+#endif
 #if defined(CONFIG_MSM_VIDC_SHIKRA)
 #include "msm_vidc_shikra.h"
 #include "msm_vidc_ar50lt.h"
@@ -395,6 +399,14 @@ static const struct msm_vidc_compat_handle compat_handle[] = {
 		.compat                     = "qcom,msm-vidc-ravelin",
 		.get_platform_data          = msm_vidc_get_platform_data_ravelin,
 		.init_platform              = msm_vidc_init_platform_ravelin,
+		.init_vpu                   = msm_vidc_init_ar50lt,
+	},
+#endif
+#if defined(CONFIG_MSM_VIDC_BOURTZI)
+	{
+		.compat                     = "qcom,msm-vidc-bourtzi",
+		.get_platform_data          = msm_vidc_get_platform_data_bourtzi,
+		.init_platform              = msm_vidc_init_platform_bourtzi,
 		.init_vpu                   = msm_vidc_init_ar50lt,
 	},
 #endif
@@ -2638,6 +2650,8 @@ int msm_vidc_adjust_bitrate(void *instance, struct v4l2_ctrl *ctrl)
 		 * any of layer bitrate controls.
 		 */
 		adjusted_value = ctrl ? ctrl->val : inst->capabilities[BIT_RATE].value;
+		max_bitrate = msm_vidc_get_max_bitrate(inst);
+		adjusted_value = min_t(s64, adjusted_value, (s64)max_bitrate);
 		msm_vidc_update_cap_value(inst, BIT_RATE, adjusted_value, __func__);
 
 		return 0;

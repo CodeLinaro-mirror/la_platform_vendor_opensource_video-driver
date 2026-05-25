@@ -43,14 +43,13 @@ static struct dma_buf_attachment *msm_vidc_dma_buf_attach_ext(struct msm_vidc_co
 	}
 
 	/* reject non-secure mapping request for a secure buffer(or vice versa) */
-	if (cb->region & MSM_VIDC_NON_SECURE || cb->region & MSM_VIDC_NON_SECURE_BITSTREAM ||
-	    cb->region & MSM_VIDC_NON_SECURE_PIXEL) {
+	if (cb->region & MSM_VIDC_NON_SECURE_REGIONS) {
 		if (!is_non_secure_buffer(dbuf)) {
 			d_vpr_e("%s: secure buffer mapping to non-secure region %d not allowed\n",
 				__func__, cb->region);
 			return NULL;
 		}
-	} else {
+	} else if (!(cb->region & MSM_VIDC_C2PA_REGIONS)) {
 		if (is_non_secure_buffer(dbuf)) {
 			d_vpr_e("%s: non-secure buffer mapping to secure region %d not allowed\n",
 				__func__, cb->region);
@@ -80,8 +79,7 @@ static struct dma_buf_attachment *msm_vidc_dma_buf_attach_ext(struct msm_vidc_co
 		attach->dma_map_attrs |= 0UL /*TODO: define DMA_ATTR_IOMMU_USE_UPSTREAM_HINT*/;
 
 	/* add proxy map attribute for c2pa buffer */
-	if (cb->region & MSM_VIDC_C2PA_NONPIXEL || cb->region & MSM_VIDC_C2PA_BITSTREAM ||
-	    cb->region & MSM_VIDC_C2PA_PIXEL)
+	if (cb->region & MSM_VIDC_C2PA_REGIONS)
 		attach->dma_map_attrs |= DMA_ATTR_QTI_SMMU_PROXY_MAP;
 
 	return attach;
@@ -264,14 +262,13 @@ static int msm_vidc_memory_map_ext(struct msm_vidc_core *core, struct msm_vidc_m
 	}
 
 	/* reject non-secure mapping request for a secure buffer(or vice versa) */
-	if (mem->region & MSM_VIDC_NON_SECURE || mem->region & MSM_VIDC_NON_SECURE_BITSTREAM ||
-	    mem->region & MSM_VIDC_NON_SECURE_PIXEL) {
+	if (mem->region & MSM_VIDC_NON_SECURE_REGIONS) {
 		if (!is_non_secure_buffer(mem->dmabuf)) {
 			d_vpr_e("%s: secure buffer mapping to non-secure region %d not allowed\n",
 				__func__, mem->region);
 			return -EINVAL;
 		}
-	} else {
+	} else if (!(mem->region & MSM_VIDC_C2PA_REGIONS)) {
 		if (is_non_secure_buffer(mem->dmabuf)) {
 			d_vpr_e("%s: non-secure buffer mapping to secure region %d not allowed\n",
 				__func__, mem->region);
