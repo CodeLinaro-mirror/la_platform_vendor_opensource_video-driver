@@ -83,6 +83,23 @@ static bool __validate_instance(struct msm_vidc_core *core,
 	return valid;
 }
 
+static bool __has_slice_decode_session(struct msm_vidc_core *core)
+{
+	struct msm_vidc_inst *inst;
+
+	/* Verify core lock is held */
+	if (__strict_check(core, __func__))
+		return false;
+
+	list_for_each_entry(inst, &core->instances, list) {
+		if (is_decode_session(inst) && is_slice_decode_enabled(inst)) {
+			i_vpr_h(inst, "%s: found slice decode session\n", __func__);
+			return true;
+		}
+	}
+	return false;
+}
+
 static void __schedule_power_collapse_work(struct msm_vidc_core *core)
 {
 	if (!core->capabilities[SW_PC].value) {
@@ -1072,6 +1089,21 @@ void venus_hfi_pm_work_handler(struct work_struct *work)
 		__schedule_power_collapse_work(core);
 		break;
 	case -EAGAIN:
+		/*
+		 * If a slice decode session is active, firmware may be blocked
+		 * waiting for more slices (EOP not received by FW). In this
+		 * case WFI/IDLE status bits will not be set, causing PC to fail
+		 * repeatedly. Skip PC gracefully and reschedule instead of
+		 * counting it as a failure, to avoid force deinit after
+		 * VIDC_MAX_PC_SKIP_COUNT retries.
+		 */
+		if (__has_slice_decode_session(core)) {
+			core->skip_pc_count = 0;
+			d_vpr_h("%s: skip PC, slice decode session active\n",
+					__func__);
+			__schedule_power_collapse_work(core);
+			break;
+		}
 		core->skip_pc_count++;
 		d_vpr_e("%s: retry power collapse (count %d)\n",
 			__func__, core->skip_pc_count);
