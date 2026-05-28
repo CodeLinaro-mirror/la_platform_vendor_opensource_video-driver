@@ -750,6 +750,7 @@ int __resume(struct msm_vidc_core *core)
 	 * add new resume code above this.
 	 */
 	if (core->full_virtualization_data.virtualization_en) {
+		__schedule_power_collapse_work(core);
 		rc = virtio_video_msm_cmd_resume_gvm_session(
 			core->capabilities[NUM_VPU].value, 0);
 		if (!rc) {
@@ -1581,12 +1582,11 @@ int venus_hfi_session_open_locked(struct msm_vidc_inst *inst)
 	struct msm_vidc_core *core = inst->core;
 
 	if (core->full_virtualization_data.virtualization_en) {
+		__resume(core);
 		rc = virtio_video_msm_cmd_open_gvm_session(&inst->device_id,
 			&inst->session_id);
-		if (!rc) {
-			__resume(core);
+		if (!rc)
 			call_venus_op(core, enable_intr, core);
-		}
 
 		return rc;
 	}
