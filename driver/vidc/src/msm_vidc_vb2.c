@@ -131,7 +131,11 @@ static void *msm_vb2_alloc(struct vb2_buffer *vb, struct device *dev,
 		goto error_free_attrs;
 	}
 
+#if (KERNEL_VERSION(7, 0, 0) <= LINUX_VERSION_CODE)
+	dinfo = kzalloc_obj(*dinfo, GFP_KERNEL);
+#else
 	dinfo = kzalloc(sizeof(*dinfo), GFP_KERNEL);
+#endif
 	if (!dinfo) {
 		i_vpr_e(inst, "dma buf info alloc failed\n");
 		rc = -ENOMEM;
@@ -373,7 +377,11 @@ static int msm_vb2_dmabuf_ops_attach(struct dma_buf *dbuf,
 		return -EINVAL;
 	}
 
+#if (KERNEL_VERSION(7, 0, 0) <= LINUX_VERSION_CODE)
+	attach = kzalloc_obj(*attach, GFP_KERNEL);
+#else
 	attach = kzalloc(sizeof(*attach), GFP_KERNEL);
+#endif
 	if (!attach)
 		return -ENOMEM;
 
@@ -560,7 +568,11 @@ static struct sg_table *vb2_dc_get_base_sgt(struct msm_vidc_buffer *buf)
 	struct sg_table *sgt;
 	int ret;
 
+#if (KERNEL_VERSION(7, 0, 0) <= LINUX_VERSION_CODE)
+	sgt = kmalloc_obj(*sgt, GFP_KERNEL);
+#else
 	sgt = kmalloc(sizeof(*sgt), GFP_KERNEL);
+#endif
 	if (!sgt) {
 		i_vpr_e(inst, "%s: failed to alloc sg_table\n", __func__);
 		return NULL;
