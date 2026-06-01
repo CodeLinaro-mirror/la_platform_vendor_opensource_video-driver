@@ -205,6 +205,11 @@ static int __cmdq_write(struct msm_vidc_core *core, void *pkt)
 	return rc;
 }
 
+int venus_hfi_cmdq_write(struct msm_vidc_core *core, void *pkt)
+{
+	return __cmdq_write(core, pkt);
+}
+
 static int __cmdq_write_intr(struct msm_vidc_core *core, void *pkt, bool allow_intr)
 {
 	int rc;
@@ -324,7 +329,7 @@ skip_power_off:
 	return -EAGAIN;
 }
 
-static u32 __get_hfi_system_subcache_type(u32 llcc_ucid)
+u32 msm_vidc_get_hfi_system_subcache_type(u32 llcc_ucid)
 {
 	u32 subcache_type = HFI_BUF_SUBCACHE_NONE;
 
@@ -409,7 +414,7 @@ static int __release_system_subcaches(struct msm_vidc_core *core)
 			continue;
 
 		buf.index = sinfo->subcache->slice_id;
-		buf.u.subtype = __get_hfi_system_subcache_type(sinfo->llcc_ucid);
+		buf.u.subtype = msm_vidc_get_hfi_system_subcache_type(sinfo->llcc_ucid);
 		buf.buffer_size = sinfo->subcache->slice_size;
 
 		d_vpr_h("%s: release subcache %s ucid %d scid %u type %d level %d\n",
@@ -439,26 +444,18 @@ static int __release_system_subcaches(struct msm_vidc_core *core)
 	return 0;
 }
 
-static int __set_system_subcaches(struct msm_vidc_core *core)
+static int __build_and_send_subcache_packets(struct msm_vidc_core *core,
+					     u32 pkt_flags)
 {
 	int rc = 0;
 	struct subcache_info *sinfo;
 	struct hfi_buffer buf;
-
-	if (msm_vidc_syscache_disable ||
-		!is_sys_cache_present(core)) {
-		return 0;
-	}
-
-	if (core->resource->subcache_set.set_to_fw) {
-		d_vpr_h("Subcaches already set to Venus\n");
-		return 0;
-	}
+	int sent_count = 0;
 
 	rc = hfi_create_header(core->packet, core->packet_size,
 		0, core->header_id++);
 	if (rc)
-		goto err_fail_set_subacaches;
+		return rc;
 
 	memset(&buf, 0, sizeof(struct hfi_buffer));
 	buf.type = HFI_BUFFER_SUBCACHE;
@@ -479,33 +476,50 @@ static int __set_system_subcaches(struct msm_vidc_core *core)
 
 		buf.index = sinfo->subcache->slice_id;
 		buf.buffer_size = sinfo->subcache->slice_size;
-		buf.u.subtype = __get_hfi_system_subcache_type(sinfo->llcc_ucid);
+		buf.u.subtype = msm_vidc_get_hfi_system_subcache_type(sinfo->llcc_ucid);
 
 		rc = hfi_create_packet(core->packet,
 			core->packet_size,
 			HFI_CMD_BUFFER,
-			HFI_BUF_HOST_FLAG_NONE,
+			pkt_flags,
 			HFI_PAYLOAD_STRUCTURE,
 			HFI_PORT_NONE,
 			core->packet_id++,
 			&buf,
 			sizeof(buf));
 		if (rc)
-			goto err_fail_set_subacaches;
+			return rc;
+		sent_count++;
 	}
 
-	/* Set resource to Venus for activated subcaches */
 	rc = __cmdq_write(core, core->packet);
 	if (rc)
-		goto err_fail_set_subacaches;
+		return rc;
+
+	return sent_count;
+}
+
+static int __set_system_subcaches(struct msm_vidc_core *core)
+{
+	int rc;
+
+	if (msm_vidc_syscache_disable ||
+		!is_sys_cache_present(core))
+		return 0;
+
+	if (core->resource->subcache_set.set_to_fw) {
+		d_vpr_h("Subcaches already set to Venus\n");
+		return 0;
+	}
+
+	rc = __build_and_send_subcache_packets(core, HFI_BUF_HOST_FLAG_NONE);
+	if (rc < 0) {
+		call_res_op(core, llcc, core, false);
+		return rc;
+	}
 
 	core->resource->subcache_set.set_to_fw = true;
-
 	return 0;
-
-err_fail_set_subacaches:
-	call_res_op(core, llcc, core, false);
-	return rc;
 }
 
 struct subcache_info *get_session_level_subcache(struct msm_vidc_core *core, u32 llcc_type)

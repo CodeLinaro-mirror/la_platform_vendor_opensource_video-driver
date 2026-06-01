@@ -138,9 +138,16 @@ module_entry(
         "CONFIG_MSM_VIDC_SYNX": [
             "driver/vidc/src/msm_vidc_synx.c",
         ],
+        "CONFIG_MSM_VIDC_MPAM": [
+            "driver/vidc/src/msm_vidc_mpam.c",
+        ],
     },
     deps = [],
     config_deps = {
+        "CONFIG_MSM_VIDC_MPAM" : [
+            "//soc-repo:%b/drivers/soc/qcom/mpam/mpam",
+            "//soc-repo:%b/drivers/soc/qcom/mpam/mpam_msc",
+        ],
         "CONFIG_MSM_VIDC_SYNX" : [
             "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
             "//vendor/qcom/opensource/synx-kernel:synx_headers",
@@ -281,9 +288,16 @@ module_entry(
             "driver/variant/ar50lt/src/msm_vidc_power_ar50lt.c",
             "driver/variant/ar50lt/src/msm_vidc_ar50lt.c",
         ],
+        "CONFIG_MSM_VIDC_MPAM": [
+            "driver/vidc/src/msm_vidc_mpam.c",
+        ],
     },
     deps = [],
     config_deps = {
+        "CONFIG_MSM_VIDC_MPAM" : [
+            "//soc-repo:%b/drivers/soc/qcom/mpam/mpam",
+            "//soc-repo:%b/drivers/soc/qcom/mpam/mpam_msc",
+        ],
         "CONFIG_MSM_VIDC_SYNX" : [
             "//vendor/qcom/opensource/mm-drivers:mm_drivers_headers",
             "//vendor/qcom/opensource/synx-kernel:synx_headers",
