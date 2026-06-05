@@ -1092,8 +1092,10 @@ int msm_vidc_start_streaming(struct msm_vidc_inst *inst, struct vb2_queue *q)
 			return rc;
 	}
 
-	if (is_decode_session(inst))
+	if (is_decode_session(inst)) {
 		inst->decode_batch.enable = msm_vidc_allow_decode_batch(inst);
+		msm_vidc_reset_decode_batch_pc(inst);
+	}
 
 	msm_vidc_allow_dcvs(inst);
 	msm_vidc_power_data_reset(inst);
@@ -1179,6 +1181,9 @@ int msm_vidc_stop_streaming(struct msm_vidc_inst *inst, struct vb2_queue *q)
 	}
 	if (rc)
 		return rc;
+
+	if (is_decode_session(inst))
+		msm_vidc_reset_decode_batch_pc(inst);
 
 	/* Input port streamoff */
 	if (q->type == INPUT_MPLANE) {

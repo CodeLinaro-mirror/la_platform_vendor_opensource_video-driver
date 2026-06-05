@@ -365,6 +365,8 @@ enum msm_vidc_hdr_format {
 	CAP(MBPF)                                 \
 	CAP(BATCH_MBPF)                           \
 	CAP(BATCH_FPS)                            \
+	CAP(BATCH_PC_MBPF)                        \
+	CAP(BATCH_PC_FPS)                         \
 	CAP(LOSSLESS_MBPF)                        \
 	CAP(SECURE_MBPF)                          \
 	CAP(FRAME_RATE)                           \
@@ -580,6 +582,8 @@ enum msm_vidc_buffer_attributes {
 	MSM_VIDC_ATTR_DEQUEUED                  = BIT(4),
 	MSM_VIDC_ATTR_BUFFER_DONE               = BIT(5),
 	MSM_VIDC_ATTR_RELEASE_ELIGIBLE          = BIT(6),
+	/* batch end marks the last RAW buffer in a decode batch */
+	MSM_VIDC_ATTR_BATCH_END                 = BIT(7),
 };
 
 enum msm_vidc_buffer_region {
@@ -733,6 +737,7 @@ enum msm_vidc_core_capability_type {
 	DCVS,
 	DECODE_BATCH,
 	DECODE_BATCH_TIMEOUT,
+	DECODE_BATCH_PC,
 	STATS_TIMEOUT_MS,
 	AV_SYNC_WINDOW_SIZE,
 	CLK_FREQ_THRESHOLD,
@@ -973,6 +978,12 @@ struct msm_vidc_decode_batch {
 	bool                   enable;
 	u32                    size;
 	struct delayed_work    work;
+	bool                   batch_ip_enable;
+	bool                   try_suspend;
+	bool                   batch_pc_enable;
+	bool                   batch_pc_evaluated;
+	u64                    pc_suspend_start_ns;
+	u64                    pc_total_time_us;
 };
 
 struct vidc_clock_scaling_data {

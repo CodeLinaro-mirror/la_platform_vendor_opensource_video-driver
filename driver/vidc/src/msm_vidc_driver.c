@@ -2794,7 +2794,7 @@ bool msm_vidc_is_super_buffer(struct msm_vidc_inst *inst)
 	return !!inst->capabilities[SUPER_FRAME].value;
 }
 
-static bool is_single_session(struct msm_vidc_inst *inst)
+bool is_single_session(struct msm_vidc_inst *inst)
 {
 	struct msm_vidc_core *core;
 	u32 count = 0;
@@ -3323,6 +3323,14 @@ int msm_vidc_queue_deferred_buffers(struct msm_vidc_inst *inst, enum msm_vidc_bu
 		return -EINVAL;
 
 	msm_vidc_scale_power(inst, true);
+
+	/*
+	 * Clear batch_ip_enable whenever deferred buffers are queued to FW.
+	 * Input batching will be re-enabled only when FW sends
+	 * HFI_PROP_WAIT_FOR_RAW_BUFFER notification again.
+	 */
+	if (inst->decode_batch.batch_ip_enable)
+		inst->decode_batch.batch_ip_enable = false;
 
 	list_for_each_entry(buf, &buffers->list, list) {
 		if (!(buf->attr & MSM_VIDC_ATTR_DEFERRED))
@@ -5255,10 +5263,21 @@ void msm_vidc_batch_handler(struct work_struct *work)
 		goto exit;
 	}
 
-	i_vpr_h(inst, "%s: queue pending batch buffers\n", __func__);
-	rc = msm_vidc_queue_deferred_buffers(inst, MSM_VIDC_BUF_OUTPUT);
+	if (inst->decode_batch.batch_ip_enable && inst->decode_batch.batch_pc_enable) {
+		i_vpr_h(inst, "%s: queue pending input batch buffers\n", __func__);
+		inst->decode_batch.try_suspend = false;
+		rc = msm_vidc_queue_deferred_buffers(inst, MSM_VIDC_BUF_INPUT);
+		if (rc) {
+			i_vpr_e(inst, "%s: input batch qbufs failed\n", __func__);
+			msm_vidc_change_state(inst, MSM_VIDC_ERROR, __func__);
+			goto exit;
+		}
+	}
+
+	i_vpr_h(inst, "%s: queue pending output batch buffers\n", __func__);
+	rc = msm_vdec_queue_deferred_output_buffers(inst);
 	if (rc) {
-		i_vpr_e(inst, "%s: batch qbufs failed\n", __func__);
+		i_vpr_e(inst, "%s: output batch qbufs failed\n", __func__);
 		msm_vidc_change_state(inst, MSM_VIDC_ERROR, __func__);
 	}
 
@@ -5311,6 +5330,10 @@ int msm_vidc_flush_buffers(struct msm_vidc_inst *inst,
 								    inst, buf->dmabuf);
 							buf->dbuf_get = 0;
 						}
+					}
+					if (is_decode_session(inst) &&
+							is_input_buffer(buf->type)) {
+						buf->flags |= MSM_VIDC_BUF_FLAG_ERROR;
 					}
 					buf->data_size = 0;
 					buf->attr &= ~MSM_VIDC_ATTR_DEFERRED;
