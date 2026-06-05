@@ -131,7 +131,11 @@ static void *msm_vb2_alloc(struct vb2_buffer *vb, struct device *dev,
 		goto error_free_attrs;
 	}
 
+#if (KERNEL_VERSION(7, 0, 0) <= LINUX_VERSION_CODE)
+	dinfo = kzalloc_obj(*dinfo, GFP_KERNEL);
+#else
 	dinfo = kzalloc(sizeof(*dinfo), GFP_KERNEL);
+#endif
 	if (!dinfo) {
 		i_vpr_e(inst, "dma buf info alloc failed\n");
 		rc = -ENOMEM;
@@ -373,7 +377,11 @@ static int msm_vb2_dmabuf_ops_attach(struct dma_buf *dbuf,
 		return -EINVAL;
 	}
 
+#if (KERNEL_VERSION(7, 0, 0) <= LINUX_VERSION_CODE)
+	attach = kzalloc_obj(*attach, GFP_KERNEL);
+#else
 	attach = kzalloc(sizeof(*attach), GFP_KERNEL);
+#endif
 	if (!attach)
 		return -ENOMEM;
 
@@ -560,7 +568,11 @@ static struct sg_table *vb2_dc_get_base_sgt(struct msm_vidc_buffer *buf)
 	struct sg_table *sgt;
 	int ret;
 
+#if (KERNEL_VERSION(7, 0, 0) <= LINUX_VERSION_CODE)
+	sgt = kmalloc_obj(*sgt, GFP_KERNEL);
+#else
 	sgt = kmalloc(sizeof(*sgt), GFP_KERNEL);
+#endif
 	if (!sgt) {
 		i_vpr_e(inst, "%s: failed to alloc sg_table\n", __func__);
 		return NULL;
@@ -1080,8 +1092,10 @@ int msm_vidc_start_streaming(struct msm_vidc_inst *inst, struct vb2_queue *q)
 			return rc;
 	}
 
-	if (is_decode_session(inst))
+	if (is_decode_session(inst)) {
 		inst->decode_batch.enable = msm_vidc_allow_decode_batch(inst);
+		msm_vidc_reset_decode_batch_pc(inst);
+	}
 
 	msm_vidc_allow_dcvs(inst);
 	msm_vidc_power_data_reset(inst);
@@ -1167,6 +1181,9 @@ int msm_vidc_stop_streaming(struct msm_vidc_inst *inst, struct vb2_queue *q)
 	}
 	if (rc)
 		return rc;
+
+	if (is_decode_session(inst))
+		msm_vidc_reset_decode_batch_pc(inst);
 
 	/* Input port streamoff */
 	if (q->type == INPUT_MPLANE) {
