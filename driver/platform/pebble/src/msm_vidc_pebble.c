@@ -3213,7 +3213,7 @@ static const struct msm_vidc_platform_data pebble_data = {
 	.clock_source_scaling_ratio = 1,
 	.fwname = "vpu40_1v.mbn", //shivam
 	.pas_id = 9,
-	.supports_mmrm = 0,
+	.supports_mmrm = 1,
 	.vpu_ver = VPU_VERSION_IRIS4_1P,
 
 	/* caps related resorces */
