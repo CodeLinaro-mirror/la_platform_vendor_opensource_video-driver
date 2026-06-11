@@ -2417,7 +2417,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_pebb
 
 	{REQUEST_I_FRAME, ENC, H264 | HEVC,
 		{0},
-		NULL,
+		msm_vidc_adjust_req_sync_frame,
 		msm_vidc_set_req_sync_frame},
 
 	{BIT_RATE, ENC, H264,
@@ -2920,8 +2920,13 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_pebb
 		NULL,
 		msm_vidc_set_vui_timing_info},
 
-	{SIGNAL_COLOR_INFO, ENC, H264 | HEVC | HEIC,
+	{SIGNAL_COLOR_INFO, ENC, HEIC,
 		{0},
+		NULL,
+		msm_vidc_set_signal_color_info},
+
+	{SIGNAL_COLOR_INFO, ENC, H264 | HEVC,
+		{REQUEST_I_FRAME},
 		NULL,
 		msm_vidc_set_signal_color_info},
 
@@ -3207,7 +3212,7 @@ static const struct msm_vidc_platform_data pebble_data = {
 	.clock_source_scaling_ratio = 1,
 	.fwname = "vpu40_1v.mbn", //shivam
 	.pas_id = 9,
-	.supports_mmrm = 0,
+	.supports_mmrm = 1,
 	.vpu_ver = VPU_VERSION_IRIS4_1P,
 
 	/* caps related resorces */
