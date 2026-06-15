@@ -149,7 +149,6 @@ static const struct msm_platform_core_capability core_data_art_sku_v2[] = {
 	/* Concurrency: UHD@30 decode + uhd@30 encode */
 	{MAX_MBPS, 4147200},
 	{MAX_IMAGE_MBPF, 1048576}, /* (16384x16384)/256 */
-	{MAX_MBPF_HQ, 8160}, /* ((1920x1088)/256) */
 	{MAX_MBPS_HQ, 244800}, /* ((1920x1088)/256)@30fps */
 	{MAX_MBPF_B_FRAME, 32640}, /* 3840x2176/256 */
 	{MAX_MBPS_B_FRAME, 979200}, /* 3840x2176/256 MBs@30fps */
@@ -176,7 +175,6 @@ static const struct msm_platform_core_capability core_data_art_sku_v3[] = {
 	/* Concurrency: UHD@30 decode + uhd@30 encode */
 	{MAX_MBPS, 4147200},
 	{MAX_IMAGE_MBPF, 1048576}, /* (16384x16384)/256 */
-	{MAX_MBPF_HQ, 8160}, /* ((1920x1088)/256) */
 	{MAX_MBPS_HQ, 244800}, /* ((1920x1088)/256)@30fps */
 	{MAX_MBPF_B_FRAME, 32640}, /* 3840x2176/256 */
 	{MAX_MBPS_B_FRAME, 979200}, /* 3840x2176/256 MBs@30fps */
