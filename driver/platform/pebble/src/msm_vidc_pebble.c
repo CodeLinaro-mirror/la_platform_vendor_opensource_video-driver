@@ -339,6 +339,7 @@ static const struct msm_platform_core_capability core_data_pebble[] = {
 	{DCVS, 1},
 	{DECODE_BATCH, 1},
 	{DECODE_BATCH_TIMEOUT, 200},
+	{DECODE_BATCH_PC, 1},
 	{STATS_TIMEOUT_MS, 2000},
 	{AV_SYNC_WINDOW_SIZE, 40},
 	{NON_FATAL_FAULTS, 1},
@@ -531,6 +532,12 @@ static struct msm_platform_inst_capability instance_cap_data_pebble[] = {
 
 	/* (4096 * 2304) / 256 */
 	{BATCH_FPS, DEC, H264 | HEVC | VP9 | AV1, 1, 61, 1, 61},
+
+	/* max mbpf for batch power collapse: (1920 * 1088) / 256 = 1080p */
+	{BATCH_PC_MBPF, DEC, H264 | HEVC | VP9 | AV1, 64, 8160, 1, 8160},
+
+	/* max fps for batch power collapse */
+	{BATCH_PC_FPS, DEC, H264 | HEVC | VP9 | AV1, 1, 45, 1, 45},
 
 	{SECURE_MBPF, ENC | DEC, H264 | HEVC | VP9 | AV1, 64, 36864, 1, 36864},
 
