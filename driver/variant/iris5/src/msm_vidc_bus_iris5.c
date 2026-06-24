@@ -786,6 +786,25 @@ static int calculate_bandwidth_decoder_iris5(
 	codec_output->vsp_write_noc = large_bw_calculation_fp;
 	codec_output->vsp_write_ddr = codec_output->vsp_write_noc;
 
+	{
+		u32 fe_db_luma_packets_per_lcu   = 2 * (frame_lcu_size >> 4);
+		u32 fe_db_chroma_packets_per_lcu = 2 * (frame_lcu_size >> 4);
+		u32 fe_db_ctl_packets_per_lcu    = 1 * (frame_lcu_size >> 5);
+		u32 lcu_per_row =
+			(frame_width % frame_lcu_size) ?
+			(frame_width / frame_lcu_size + 1) :
+			(frame_width / frame_lcu_size);
+		u32 fe_total_bytes_per_frame =
+			(fe_db_luma_packets_per_lcu + fe_db_chroma_packets_per_lcu +
+			 fe_db_ctl_packets_per_lcu) * lcu_per_row *
+			((frame_height + codec_input.pipe_num * frame_lcu_size - 1) /
+			 (codec_input.pipe_num * frame_lcu_size)) * 80;
+		u32 fe_tlb_total_rd_bw =
+			((fe_total_bytes_per_frame * codec_input.frame_rate + 999)
+			/ 1000 + 999) / 1000;
+		codec_output->noc_bw_rd += fe_tlb_total_rd_bw;
+	}
+
 	/* accumulation */
 	codec_output->noc_bw_rd += codec_output->vsp_read_noc;
 	codec_output->ddr_bw_rd += codec_output->vsp_read_ddr;
@@ -909,6 +928,21 @@ static int calculate_bandwidth_decoder_iris5(
 					(large_bw_calculation_fp * 100 + 99) / dpb_to_opb_ratios_ds;
 				codec_output->opb_write_total_noc = large_bw_calculation_fp;
 			}
+		}
+
+		if (dpb_to_opb_ratios_ds != 100) {
+			u32 ppe_tlb_rd_wr_bw;
+
+			large_bw_calculation_fp =
+				((frame_height + codec_input.pipe_num * frame_lcu_size - 1) /
+				 (codec_input.pipe_num * frame_lcu_size)) *
+				(4 + 8) * codec_input.opb_frame_width * ((20 + 7) / 8);
+			large_bw_calculation_fp =
+				((large_bw_calculation_fp * codec_input.frame_rate + 999)
+				/ 1000 + 999) / 1000;
+			ppe_tlb_rd_wr_bw = large_bw_calculation_fp;
+			codec_output->noc_bw_rd += ppe_tlb_rd_wr_bw;
+			codec_output->noc_bw_wr += ppe_tlb_rd_wr_bw;
 		}
 	} else {
 		codec_output->opb_write_total_noc = 0;

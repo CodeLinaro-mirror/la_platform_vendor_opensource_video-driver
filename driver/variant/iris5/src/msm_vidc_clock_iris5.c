@@ -30,7 +30,7 @@ static u32 apv_encoder_ppc_iris5[2][4] = {
 	// ubwc   422, 422+rot (NA for K-T), 420, 420 + rot ; UBWC 420 includes both p010, tp10
 	{800, 580, 625, 590 },
 	// linear 422, 422+rot (NA for K-T), 420, 420 + rot ; linear 420 includes p010
-	{800, 341, 604, 341 },
+	{640, 341, 604, 341 },
 };
 
 static u32 sw_overhead_iris5[8] = { 59000, 47200, 37170, 31447, 26196, 24780, 19942, 14160 };
@@ -729,7 +729,7 @@ static int calculate_vpp_min_freq_iris5(struct api_calculation_input codec_input
 		if (codec_input.video_adv_feature == FEATURE_LOOKAHEAD_ENCODE) {
 			if (codec_input.hierachical_layer == CODEC_GOP_IPP)
 				vpp_hw_min_frequency = vpp_hw_min_frequency << 1;
-			else /* for IBP, IBBP, IBBBP, IBBBBP etc cases */
+			else if (codec_input.hierachical_layer != CODEC_GOP_IONLY)
 				vpp_hw_min_frequency = (vpp_hw_min_frequency * 3) >> 1;
 		}
 	}
