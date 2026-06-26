@@ -19,6 +19,7 @@
 #include "msm_vidc_synx.h"
 #include "resources_ext.h"
 #include "msm_vidc_iris4.h"
+#include "msm_vidc_buffer_iris4.h"
 #include "hfi_property.h"
 #include "hfi_command.h"
 #include "venus_hfi.h"
@@ -627,6 +628,12 @@ static struct msm_platform_inst_capability instance_cap_data_pebble[] = {
 	{CLIENT_ID, ENC | DEC, H264 | HEVC | VP9 | HEIC | AV1,
 		INVALID_CLIENT_ID, INT_MAX, 1, INVALID_CLIENT_ID,
 		V4L2_CID_MPEG_VIDC_CLIENT_ID},
+
+	{PARTITION_ID, ENC | DEC, CODECS_ALL,
+		0, 7, 1, 0,
+		0,
+		HFI_PROP_PARTITION_ID,
+		CAP_FLAG_NONE},
 
 	{SECURE_MODE, ENC | DEC, H264 | HEVC | VP9 | AV1,
 		0, 1, 1, 0,
@@ -2311,6 +2318,11 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_pebb
 		{0},
 		NULL,
 		msm_vidc_set_ring_buffer_count_pebble},
+
+	{PARTITION_ID, ENC | DEC, CODECS_ALL,
+		{0},
+		msm_vidc_adjust_partition_id_iris4,
+		msm_vidc_set_u32},
 
 	{SECURE_MODE, ENC | DEC, H264 | HEVC | VP9 | AV1,
 		{0},
