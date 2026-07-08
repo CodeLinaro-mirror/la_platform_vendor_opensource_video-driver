@@ -78,6 +78,7 @@ static inline bool is_video_device(struct device *dev)
 		of_device_is_compatible(dev->of_node, "qcom,qcs8300-iris") ||
 		of_device_is_compatible(dev->of_node, "qcom,sc7280-venus") ||
 		of_device_is_compatible(dev->of_node, "qcom,chora-vidc") ||
+		of_device_is_compatible(dev->of_node, "qcom,coast-vidc") ||
 		of_device_is_compatible(dev->of_node, "qcom,msm-vidc-shikra") ||
 		of_device_is_compatible(dev->of_node, "qcom,msm-vidc-ravelin") ||
 		of_device_is_compatible(dev->of_node, "qcom,artlh-vidc") ||
@@ -207,6 +208,7 @@ static const struct of_device_id msm_vidc_dt_match[] = {
 	{.compatible = "qcom,pikachu-vidc"},
 	{.compatible = "qcom,alor-vidc"},
 	{.compatible = "qcom,chora-vidc"},
+	{.compatible = "qcom,coast-vidc"},
 	{.compatible = "qcom,sa8797-vidc"},
 	{.compatible = "qcom,cliffs-vidc"},
 	{.compatible = "qcom,volcano-vidc"},
