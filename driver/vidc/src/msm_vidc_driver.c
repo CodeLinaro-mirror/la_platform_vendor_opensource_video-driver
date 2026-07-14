@@ -3715,7 +3715,8 @@ int msm_vidc_create_internal_buffer(struct msm_vidc_inst *inst,
 	alloc = msm_vidc_pool_alloc(inst, MSM_MEM_POOL_ALLOC);
 	if (!alloc) {
 		i_vpr_e(inst, "%s: alloc failed\n", __func__);
-		return -ENOMEM;
+		rc = -ENOMEM;
+		goto error_free_buffer;
 	}
 	INIT_LIST_HEAD(&alloc->list);
 	alloc->type = buffer_type;
@@ -3723,22 +3724,32 @@ int msm_vidc_create_internal_buffer(struct msm_vidc_inst *inst,
 	alloc->size = buffer->buffer_size;
 	alloc->secure = is_secure_region(alloc->region);
 	rc = call_mem_op(core, memory_alloc, core, alloc);
-	if (rc)
-		return -ENOMEM;
+	if (rc) {
+		i_vpr_e(inst, "%s: memory alloc failed, rc %d\n", __func__, rc);
+		rc = -ENOMEM;
+		msm_vidc_pool_free(inst, alloc);
+		goto error_free_buffer;
+	}
 	list_add_tail(&alloc->list, &allocations->list);
 
 	map = msm_vidc_pool_alloc(inst, MSM_MEM_POOL_MAP);
 	if (!map) {
 		i_vpr_e(inst, "%s: map alloc failed\n", __func__);
-		return -ENOMEM;
+		rc = -ENOMEM;
+		goto error_free_mem;
 	}
 	INIT_LIST_HEAD(&map->list);
 	map->type = alloc->type;
 	map->region = alloc->region;
 	map->dmabuf = alloc->dmabuf;
 	rc = call_mem_op(core, memory_map, core, map);
-	if (rc)
-		return -ENOMEM;
+	if (rc) {
+		i_vpr_e(inst, "%s: failed to map, type %s, rc %d\n",
+			__func__, buf_name(buffer_type), rc);
+		rc = -ENOMEM;
+		msm_vidc_pool_free(inst, map);
+		goto error_free_mem;
+	}
 	list_add_tail(&map->list, &mappings->list);
 
 	buffer->dmabuf = alloc->dmabuf;
@@ -3748,6 +3759,16 @@ int msm_vidc_create_internal_buffer(struct msm_vidc_inst *inst,
 		buf_name(buffer_type), buffers->size, buffer->device_addr);
 
 	return 0;
+
+error_free_mem:
+	call_mem_op(core, memory_free, core, alloc);
+	list_del(&alloc->list);
+	msm_vidc_pool_free(inst, alloc);
+error_free_buffer:
+	list_del(&buffer->list);
+	msm_vidc_pool_free(inst, buffer);
+
+	return rc;
 }
 
 int msm_vidc_create_internal_buffers(struct msm_vidc_inst *inst,
