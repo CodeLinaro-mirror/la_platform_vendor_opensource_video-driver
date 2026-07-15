@@ -226,8 +226,10 @@ def define_lunch_target_variant_modules(target, variant, registry, modules, lunc
         modules = [m for m in modules if m != "video"]
     elif target == "art":
         lunch_target_pebble = "pebble"
+        lunch_target_coast = "coast"
         dist_target_name = "{}_video_driver_modules_dist".format(kernel_build)
         headers += [":{}_headers".format(lunch_target_pebble)]
+        headers += [":{}_headers".format(lunch_target_coast)]
         print("dist_target_name: " + dist_target_name)
         config_options = [
             "CONFIG_MSM_MMRM",
@@ -237,6 +239,7 @@ def define_lunch_target_variant_modules(target, variant, registry, modules, lunc
             "CONFIG_MSM_VIDC_DMA_IOMMU_MAPPING",
             "CONFIG_MSM_VIDC_{}".format(target.upper()),
             "CONFIG_MSM_VIDC_{}".format(lunch_target_pebble.upper()),
+            "CONFIG_MSM_VIDC_{}".format(lunch_target_coast.upper()),
             "CONFIG_MSM_VIDC_SYNX",
             "CONFIG_MSM_VIDC_MPAM",
         ]
