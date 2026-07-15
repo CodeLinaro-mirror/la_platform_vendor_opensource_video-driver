@@ -252,7 +252,7 @@ def define_lunch_target_variant_modules(target, variant, registry, modules, lunc
             "CONFIG_MSM_VIDC_ANDROID",
             "CONFIG_MSM_VIDC_MINIDUMP",
             "CONFIG_MSM_VIDC_DMA_IOMMU_MAPPING",
-            "CONFIG_MSM_VIDC_{}".format(target.upper()),
+            "CONFIG_MSM_VIDC_{}".format(target.upper().replace("16K", "")),
             "CONFIG_MSM_VIDC_SYNX",
             "CONFIG_MSM_VIDC_MPAM",
         ]
