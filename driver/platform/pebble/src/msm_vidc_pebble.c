@@ -19,6 +19,7 @@
 #include "msm_vidc_synx.h"
 #include "resources_ext.h"
 #include "msm_vidc_iris4.h"
+#include "msm_vidc_buffer_iris4.h"
 #include "hfi_property.h"
 #include "hfi_command.h"
 #include "venus_hfi.h"
@@ -627,6 +628,12 @@ static struct msm_platform_inst_capability instance_cap_data_pebble[] = {
 	{CLIENT_ID, ENC | DEC, H264 | HEVC | VP9 | HEIC | AV1,
 		INVALID_CLIENT_ID, INT_MAX, 1, INVALID_CLIENT_ID,
 		V4L2_CID_MPEG_VIDC_CLIENT_ID},
+
+	{PARTITION_ID, ENC | DEC, CODECS_ALL,
+		0, 7, 1, 0,
+		0,
+		HFI_PROP_PARTITION_ID,
+		CAP_FLAG_NONE},
 
 	{SECURE_MODE, ENC | DEC, H264 | HEVC | VP9 | AV1,
 		0, 1, 1, 0,
@@ -2310,8 +2317,13 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_pebb
 	{ENC_RING_BUFFER_COUNT, ENC, H264,
 		{0},
 		NULL,
-	      	msm_vidc_set_ring_buffer_count_pebble},
-	
+		msm_vidc_set_ring_buffer_count_pebble},
+
+	{PARTITION_ID, ENC | DEC, CODECS_ALL,
+		{0},
+		msm_vidc_adjust_partition_id_iris4,
+		msm_vidc_set_u32},
+
 	{SECURE_MODE, ENC | DEC, H264 | HEVC | VP9 | AV1,
 		{0},
 		NULL,
@@ -3071,10 +3083,9 @@ const struct context_bank_table pebble_context_bank_table[] = {
 	{"qcom,vidc,cb-sec-non-pxl",    0x01000000, 0x24800000, 1, 0,
 		MSM_VIDC_SECURE_NONPIXEL,      0 },
 	{"qcom,vidc,cb-ns",             0x25800000, 0xda400000, 0, 1,
-		MSM_VIDC_NON_SECURE |
-		MSM_VIDC_NON_SECURE_BITSTREAM, 0 },
+		MSM_VIDC_NON_SECURE,           0 },
 	{"qcom,vidc,cb-ns-bitstream",   0x00100000, 0xffb00000, 0, 1,
-		MSM_VIDC_REGION_NONE,          0 },
+		MSM_VIDC_NON_SECURE_BITSTREAM, 0 },
 	{"qcom,vidc,cb-ns-pxl",         0x00100000, 0xffb00000, 0, 1,
 		MSM_VIDC_NON_SECURE_PIXEL,     0 },
 	{"qcom,vidc,cb-sec-pxl",        0x00100000, 0xffb00000, 1, 0,
