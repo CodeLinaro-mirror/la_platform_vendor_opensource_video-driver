@@ -241,6 +241,8 @@ int msm_vidc_ddr_bw = !1;
 int msm_vidc_llc_bw = !1;
 unsigned int msm_vidc_apv_bitrate = !1;
 
+bool msm_vidc_disable_decode_batch_pc = !true;
+
 bool msm_vidc_fw_dump = !true;
 EXPORT_SYMBOL(msm_vidc_fw_dump);
 
@@ -586,6 +588,8 @@ struct dentry *msm_vidc_debugfs_init_drv(void)
 			&msm_vidc_apv_bitrate);
 	debugfs_create_bool("fw_unload", 0644, dir,
 			&msm_vidc_fw_unload);
+	debugfs_create_bool("disable_decode_batch_pc", 0644, dir,
+			&msm_vidc_disable_decode_batch_pc);
 	return dir;
 
 failed_create_dir:
