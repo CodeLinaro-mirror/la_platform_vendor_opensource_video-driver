@@ -4271,7 +4271,7 @@ static const struct clk_table art_clk_table_v2[] = {
 	{ "video_cc_cx_axi0_clk",            VIDEO_CC_CX_AXI0_CLK,            0},
 	{ "video_cc_mvs0_vpp0_vpp1_gating_clk",  VIDEO_CC_MVS0_VPP0_VPP1_GATING_CLK,     0},
 	{ "video_cc_mvs0_clk_src",      VIDEO_CC_MVS0_CLK_SRC,      1,
-	 (u64[]) {1000000000, 800000000, 630000000, 560000000, 444000000,
+	 (u64[]) {1000000000, 800000000, 630000000, 600000000, 444000000,
 		  420000000, 338000000, 285000000, 150000000}, 9},
 	{ "video_cc_mvs0a_clk_src",     VIDEO_CC_MVS0A_CLK_SRC,     1,
 	 (u64[]) {710000000, 710000000, 630000000, 533000000, 444000000,
