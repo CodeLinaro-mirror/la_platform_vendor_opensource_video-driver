@@ -12,6 +12,9 @@
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 16, 0))
 #include <linux/dma-iommu.h>
 #endif
+#if (KERNEL_VERSION(6, 18, 0) <= LINUX_VERSION_CODE)
+#include <linux/qcom-iommu-util.h>
+#endif
 #ifdef CONFIG_MSM_MMRM
 #include <linux/soc/qcom/msm_mmrm.h>
 #endif
@@ -562,6 +565,20 @@ static struct dentry *msm_vidc_devm_debugfs_get(struct device *dev)
 	return parent;
 }
 
+static void msm_vidc_register_smmu_fault_handler(struct iommu_domain *domain,
+						  struct msm_vidc_core *core)
+{
+#if (KERNEL_VERSION(6, 18, 0) <= LINUX_VERSION_CODE)
+	if (!domain->handler)
+		qcom_iommu_set_fault_handler(domain,
+			msm_vidc_smmu_fault_handler, (void *)core);
+#else
+	if (!domain->handler)
+		iommu_set_fault_handler(domain,
+			msm_vidc_smmu_fault_handler, (void *)core);
+#endif
+}
+
 static int msm_vidc_setup_context_bank(struct msm_vidc_core *core,
 	struct device *dev)
 {
@@ -628,14 +645,7 @@ static int msm_vidc_setup_context_bank(struct msm_vidc_core *core,
 	dma_set_max_seg_size(dev, (unsigned int)DMA_BIT_MASK(32));
 	dma_set_seg_boundary(dev, (unsigned long)DMA_BIT_MASK(64));
 
-	/*
-	 * Set fault handler only once per domain to avoid kernel warnings.
-	 * Check if handler is NULL before registering to avoid duplicate warnings.
-	 */
-	if (!cb->domain->handler) {
-		iommu_set_fault_handler(cb->domain,
-					msm_vidc_smmu_fault_handler, (void *)core);
-	}
+	msm_vidc_register_smmu_fault_handler(cb->domain, core);
 
 	d_vpr_h(
 		"%s: name %s addr start %x size %x secure %d dma_coherant %d "
@@ -907,14 +917,7 @@ static int msm_vidc_probe_without_context_bank(struct platform_device *pdev,
 				__func__, dev_name(cb->dev));
 			return -EIO;
 		}
-		/*
-		 * Set fault handler only once per domain to avoid kernel warnings.
-		 * Check if handler is NULL before registering to avoid duplicate warnings.
-		 */
-		if (!cb->domain->handler) {
-			iommu_set_fault_handler(cb->domain,
-						msm_vidc_smmu_fault_handler, (void *)core);
-		}
+		msm_vidc_register_smmu_fault_handler(cb->domain, core);
 	}
 
 	dma_set_mask_and_coherent(&pdev->dev, DMA_MASK);
