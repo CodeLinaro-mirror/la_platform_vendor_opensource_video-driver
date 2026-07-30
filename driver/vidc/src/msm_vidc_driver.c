@@ -1470,8 +1470,8 @@ bool msm_vidc_allow_psc_last_flag(struct msm_vidc_inst *inst)
 
 enum msm_vidc_allow msm_vidc_allow_pm_suspend(struct msm_vidc_core *core)
 {
-	/* core must be in valid state to do pm_suspend */
-	if (!core_in_valid_state(core)) {
+	/* allow pm_suspend only if core is in INIT state */
+	if (!is_core_state(core, MSM_VIDC_CORE_INIT)) {
 		d_vpr_e("%s: invalid core state %s\n",
 			__func__, core_state_name(core->state));
 		return MSM_VIDC_DISALLOW;
