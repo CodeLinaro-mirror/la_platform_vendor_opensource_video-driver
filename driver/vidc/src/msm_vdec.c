@@ -25,6 +25,10 @@
 /* TODO: update based on clips */
 #define MAX_DEC_BATCH_SIZE 6
 
+/* valid range for decode batch size override via debugfs */
+#define MIN_DEC_BATCH_SIZE_LIMIT 1
+#define MAX_DEC_BATCH_SIZE_LIMIT 32
+
 static const u32 msm_vdec_internal_buffer_type[] = {
 	MSM_VIDC_BUF_BIN,
 	MSM_VIDC_BUF_COMV,
@@ -42,6 +46,38 @@ struct msm_vdec_prop_type_handle {
 	u32 type;
 	int (*handle)(struct msm_vidc_inst *inst, enum msm_vidc_port_type port);
 };
+
+/*
+ * Returns the decode batch size to be configured for this instance.
+ *
+ * If a valid override is configured via the "decode_batch_size" debugfs
+ * node (msm_vidc_debug_batch_size), driver validates the value against
+ * [MIN_DEC_BATCH_SIZE_LIMIT, MAX_DEC_BATCH_SIZE_LIMIT] before using it.
+ * If the debugfs value is unset (0) or out of range, driver falls back
+ * to the default MAX_DEC_BATCH_SIZE.
+ */
+static u32 msm_vdec_get_decode_batch_size(struct msm_vidc_inst *inst)
+{
+	u32 batch_size = MAX_DEC_BATCH_SIZE;
+	u32 debugfs_batch_size = msm_vidc_debug_batch_size;
+
+	if (!debugfs_batch_size)
+		return batch_size;
+
+	if (debugfs_batch_size < MIN_DEC_BATCH_SIZE_LIMIT ||
+		debugfs_batch_size > MAX_DEC_BATCH_SIZE_LIMIT) {
+		i_vpr_e(inst,
+			"%s: invalid decode_batch_size %u via debugfs, valid range [%u, %u], using default %u\n",
+			__func__, debugfs_batch_size, MIN_DEC_BATCH_SIZE_LIMIT,
+			MAX_DEC_BATCH_SIZE_LIMIT, batch_size);
+		return batch_size;
+	}
+
+	i_vpr_h(inst, "%s: decode batch size overridden to %u via debugfs\n",
+		__func__, debugfs_batch_size);
+
+	return debugfs_batch_size;
+}
 
 static int msm_vdec_codec_change(struct msm_vidc_inst *inst, u32 v4l2_codec)
 {
@@ -3143,7 +3179,7 @@ int msm_vdec_inst_init(struct msm_vidc_inst *inst)
 	INIT_DELAYED_WORK(&inst->decode_batch.work, msm_vidc_batch_handler);
 	if (core->capabilities[DECODE_BATCH].value) {
 		inst->decode_batch.enable = true;
-		inst->decode_batch.size = MAX_DEC_BATCH_SIZE;
+		inst->decode_batch.size = msm_vdec_get_decode_batch_size(inst);
 	}
 	if (core->capabilities[DCVS].value)
 		inst->power.dcvs_mode = true;

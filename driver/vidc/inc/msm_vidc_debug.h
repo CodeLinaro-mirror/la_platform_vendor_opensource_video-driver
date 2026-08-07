@@ -46,6 +46,7 @@ extern unsigned int msm_vidc_enable_bugon;
 extern unsigned int msm_vidc_apv_bitrate;
 extern bool msm_vidc_fw_unload;
 extern bool msm_vidc_disable_decode_batch_pc;
+extern unsigned int msm_vidc_debug_batch_size;
 
 /* do not modify the log message as it is used in test scripts */
 #define FMT_STRING_SET_CTRL \

@@ -243,6 +243,14 @@ unsigned int msm_vidc_apv_bitrate = !1;
 
 bool msm_vidc_disable_decode_batch_pc = !true;
 
+/*
+ * decode batch size override via debugfs.
+ * 0 means "not configured", driver falls back to its default batch size.
+ * Valid range is validated by the driver before being applied
+ * (see MIN_DEC_BATCH_SIZE/MAX_DEC_BATCH_SIZE_LIMIT in msm_vdec.c).
+ */
+unsigned int msm_vidc_debug_batch_size = !1;
+
 bool msm_vidc_fw_dump = !true;
 EXPORT_SYMBOL(msm_vidc_fw_dump);
 
@@ -595,6 +603,8 @@ struct dentry *msm_vidc_debugfs_init_drv(void)
 			&msm_vidc_fw_unload);
 	debugfs_create_bool("disable_decode_batch_pc", 0644, dir,
 			&msm_vidc_disable_decode_batch_pc);
+	debugfs_create_u32("decode_batch_size", 0644, dir,
+			&msm_vidc_debug_batch_size);
 	return dir;
 
 failed_create_dir:
