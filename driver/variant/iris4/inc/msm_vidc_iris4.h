@@ -15,6 +15,7 @@ defined(CONFIG_MSM_VIDC_PEBBLE)
 int msm_vidc_init_iris4(struct msm_vidc_core *core);
 int msm_vidc_adjust_min_quality_iris4(void *instance, struct v4l2_ctrl *ctrl);
 int msm_vidc_adjust_bitrate_boost_iris4(void *instance, struct v4l2_ctrl *ctrl);
+int msm_vidc_adjust_vbv_delay_iris4(void *instance, struct v4l2_ctrl *ctrl);
 #else
 static inline int msm_vidc_init_iris4(struct msm_vidc_core *core)
 {
@@ -27,6 +28,11 @@ static inline int msm_vidc_adjust_bitrate_boost_iris4(void *instance, struct v4l
 }
 
 static inline int msm_vidc_adjust_min_quality_iris4(void *instance, struct v4l2_ctrl *ctrl)
+{
+	return -EINVAL;
+}
+
+static inline int msm_vidc_adjust_vbv_delay_iris4(void *instance, struct v4l2_ctrl *ctrl)
 {
 	return -EINVAL;
 }

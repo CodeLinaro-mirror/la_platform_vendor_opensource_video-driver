@@ -2544,6 +2544,14 @@ int msm_vidc_adjust_layer_count(void *instance, struct v4l2_ctrl *ctrl)
 		return -EINVAL;
 
 	if (!inst->bufq[OUTPUT_PORT].vb2q->streaming) {
+		if (is_low_vbv_delay(inst)) {
+			i_vpr_h(inst,
+				"%s: vbv delay %lld, disabling layer encoding\n",
+				__func__, inst->capabilities[VBV_DELAY].value);
+			client_layer_count =
+				inst->capabilities[ENH_LAYER_COUNT].min;
+		}
+
 		rc = msm_vidc_adjust_static_layer_count_and_type(inst, client_layer_count);
 		if (rc)
 			goto exit;
@@ -2581,6 +2589,16 @@ int msm_vidc_adjust_gop_size(void *instance, struct v4l2_ctrl *ctrl)
 	u32 min_gop_size, num_subgops;
 
 	adjusted_value = ctrl ? ctrl->val : inst->capabilities[GOP_SIZE].value;
+
+	if (is_low_vbv_delay(inst)) {
+		if (adjusted_value != inst->capabilities[GOP_SIZE].max)
+			i_vpr_h(inst,
+				"%s: vbv delay %lld, overriding gop size %d with infinite gop\n",
+				__func__, inst->capabilities[VBV_DELAY].value,
+				adjusted_value);
+		adjusted_value = inst->capabilities[GOP_SIZE].max;
+		goto exit;
+	}
 
 	if (msm_vidc_get_parent_value(inst, GOP_SIZE,
 				      ENH_LAYER_COUNT, &enh_layer_count, __func__))
