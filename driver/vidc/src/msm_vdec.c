@@ -2478,6 +2478,22 @@ int msm_vdec_qbuf(struct msm_vidc_inst *inst, struct vb2_buffer *vb2)
 		msm_vidc_set_session_priority(inst, PRIORITY);
 	}
 
+	/*
+	 * In a transcode usecase the decoder session may start streaming
+	 * before the encoder session is opened, in which case batching was
+	 * allowed at streamon time. Buffers are not batched during the
+	 * first SKIP_BATCH_WINDOW buffers, so batching can still be disabled
+	 * safely within that window if an encoder session shows up. Also
+	 * re-evaluate dcvs, as it was disabled because of batching.
+	 */
+	if (inst->decode_batch.enable &&
+	    inst->power.buffer_counter <= SKIP_BATCH_WINDOW &&
+	    is_any_encode_session(inst)) {
+		i_vpr_h(inst, "%s: disable batching, encoder session opened\n", __func__);
+		inst->decode_batch.enable = false;
+		msm_vidc_allow_dcvs(inst);
+	}
+
 	/* batch decoder output & meta buffer only */
 	if (inst->decode_batch.enable && vb2->type == OUTPUT_MPLANE)
 		rc = msm_vdec_qbuf_batch_output(inst, vb2);
