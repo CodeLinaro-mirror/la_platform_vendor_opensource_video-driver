@@ -2124,33 +2124,6 @@ static inline enum msm_vidc_allow msm_vdec_allow_queue_deferred_buffers(
 	return MSM_VIDC_ALLOW;
 }
 
-static void msm_vdec_batching_try_suspend(struct msm_vidc_inst *inst)
-{
-	int rc = 0;
-
-	if (!inst->decode_batch.try_suspend || !inst->decode_batch.batch_pc_enable)
-		return;
-
-	/* skip suspend if another session has opened since batch PC was enabled */
-	if (!is_single_session(inst)) {
-		i_vpr_l(inst, "%s: skip suspend, not a single session\n", __func__);
-		inst->decode_batch.try_suspend = false;
-		return;
-	}
-
-	i_vpr_l(inst, "%s: suspending HW after output buf queued\n", __func__);
-	core_lock(inst->core, __func__);
-	rc = msm_vidc_suspend(inst->core);
-	core_unlock(inst->core, __func__);
-	if (!rc) {
-		inst->decode_batch.try_suspend = false;
-		if (msm_vidc_debug & VIDC_PERF)
-			inst->decode_batch.pc_suspend_start_ns = ktime_get_ns();
-	} else {
-		i_vpr_h(inst, "%s: retry suspend\n", __func__);
-	}
-}
-
 int msm_vdec_release_eligible_buffers(struct msm_vidc_inst *inst)
 {
 	int rc = 0;
@@ -2431,29 +2404,11 @@ static int msm_vdec_qbuf_batch_output(struct msm_vidc_inst *inst,
 		return -EINVAL;
 	} else if (allow == MSM_VIDC_DEFER) {
 		print_vidc_buffer(VIDC_LOW, "low ", "batch-qbuf deferred", inst, buf);
-		/*
-		 * Trigger deferred power collapse on the first output buffer
-		 * queued after HFI_PROP_WAIT_FOR_RAW_BUFFER notification.
-		 * This suspends HW after the client has started providing
-		 * new RAW buffers, rather than immediately on FW notification.
-		 */
-		msm_vdec_batching_try_suspend(inst);
 		schedule_batch_work(inst);
 		return 0;
 	}
 
 	cancel_batch_work(inst);
-
-	/*
-	 * Batch is full and buffers are about to be queued to FW — HW will
-	 * be active, so a deferred power collapse is no longer applicable.
-	 * Clear try_suspend without triggering suspend.
-	 */
-	if (inst->decode_batch.try_suspend) {
-		i_vpr_h(inst, "%s: clearing try_suspend, HW active after batch queue\n",
-			__func__);
-		inst->decode_batch.try_suspend = false;
-	}
 
 	/*
 	 * When output batch is ready and batch_ip_enable is set, queue deferred
@@ -2563,7 +2518,6 @@ static int msm_vdec_alloc_and_queue_additional_dpb_buffers(struct msm_vidc_inst 
 void msm_vidc_reset_decode_batch_pc(struct msm_vidc_inst *inst)
 {
 	inst->decode_batch.batch_ip_enable = false;
-	inst->decode_batch.try_suspend = false;
 	inst->decode_batch.batch_pc_enable = false;
 	inst->decode_batch.batch_pc_evaluated = false;
 }

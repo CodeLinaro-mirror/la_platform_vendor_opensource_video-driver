@@ -6,6 +6,7 @@
 
 #include <linux/irqreturn.h>
 #include <linux/types.h>
+#include <linux/ktime.h>
 
 #include "msm_vidc_internal.h"
 #include "hfi_packet.h"
@@ -2497,16 +2498,25 @@ static int handle_property_without_payload(struct msm_vidc_inst *inst,
 		/*
 		 * Firmware notifies host that no free RAW buffers are available.
 		 * Enable input batching so that the next input buffers are held
-		 * and queued together with the next output batch.
-		 * Defer power collapse until the first O/P buffer of the new
-		 * batch is queued, so that the HW is suspended only after the
-		 * client has started providing new RAW buffers.
+		 * and queued together with the next output batch. Immediately
+		 * schedule power collapse work (0 ms delay) since the HW will
+		 * remain idle until the client provides new RAW buffers.
 		 */
 		if (inst->decode_batch.batch_pc_enable) {
-			i_vpr_h(inst, "%s: fw waiting for raw buffers, deferring power collapse\n",
-				__func__);
 			inst->decode_batch.batch_ip_enable = true;
-			inst->decode_batch.try_suspend = true;
+
+			/* skip suspend if another session has opened since batch PC was enabled */
+			if (!is_single_session(inst)) {
+				i_vpr_l(inst, "%s: skip suspend, not a single session\n",
+					__func__);
+				break;
+			}
+
+			i_vpr_h(inst, "%s: fw waiting for raw buffers, scheduling power collapse\n",
+				__func__);
+			venus_hfi_schedule_power_collapse(inst->core);
+			if (msm_vidc_debug & VIDC_PERF)
+				inst->decode_batch.pc_suspend_start_ns = ktime_get_ns();
 		}
 		break;
 	default:

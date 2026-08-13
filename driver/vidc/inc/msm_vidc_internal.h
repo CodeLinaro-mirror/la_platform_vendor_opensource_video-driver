@@ -984,7 +984,6 @@ struct msm_vidc_decode_batch {
 	u32                    size;
 	struct delayed_work    work;
 	bool                   batch_ip_enable;
-	bool                   try_suspend;
 	bool                   batch_pc_enable;
 	bool                   batch_pc_evaluated;
 	u64                    pc_suspend_start_ns;

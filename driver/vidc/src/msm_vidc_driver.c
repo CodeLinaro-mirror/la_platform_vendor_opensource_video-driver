@@ -5318,7 +5318,6 @@ void msm_vidc_batch_handler(struct work_struct *work)
 
 	if (inst->decode_batch.batch_ip_enable && inst->decode_batch.batch_pc_enable) {
 		i_vpr_h(inst, "%s: queue pending input batch buffers\n", __func__);
-		inst->decode_batch.try_suspend = false;
 		rc = msm_vidc_queue_deferred_buffers(inst, MSM_VIDC_BUF_INPUT);
 		if (rc) {
 			i_vpr_e(inst, "%s: input batch qbufs failed\n", __func__);
