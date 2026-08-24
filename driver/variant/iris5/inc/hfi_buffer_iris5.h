@@ -1086,6 +1086,7 @@ typedef u64     HFI_U64;
 			ARP_BUFFER_SIZE_ALIGN * (H266_NUM_HW_PIC_BUF + 1) +         \
 			H266_SCALING_LIST_SIZE_ALIGN * (H266_MAX_NUM_APS_SL * 2 +   \
 			H266_NUM_HW_PIC_BUF) +                                      \
+			(H266_NUM_HW_PIC_BUF * SIZE_SEI_USERDATA) +                 \
 			H266_APS_ALF_BUF_SIZE_ALIGN * H266_MAX_NUM_APS_ALF *        \
 			(H266_NUM_HW_PIC_BUF + 2);                                  \
 	} while (0)
