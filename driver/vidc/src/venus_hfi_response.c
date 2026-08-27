@@ -2506,6 +2506,21 @@ static int handle_property_without_payload(struct msm_vidc_inst *inst,
 		if (inst->decode_batch.batch_pc_enable) {
 			inst->decode_batch.batch_ip_enable = true;
 
+			/*
+			 * Only collapse in steady state streaming. A seek takes
+			 * the session out of STREAMING, and a DRAIN or a DRC
+			 * leaves it in a transient sub state where firmware does
+			 * not complete the pending batch, so no buffer done
+			 * arrives to resume the HW once it has been suspended.
+			 */
+			if (!is_state(inst, MSM_VIDC_STREAMING) ||
+			    inst->sub_state != MSM_VIDC_SUB_STATE_NONE) {
+				i_vpr_h(inst, "%s: skip suspend, state %s sub state %s\n",
+					__func__, state_name(inst->state),
+					inst->sub_state_name);
+				break;
+			}
+
 			/* skip suspend if another session has opened since batch PC was enabled */
 			if (!is_single_session(inst)) {
 				i_vpr_l(inst, "%s: skip suspend, not a single session\n",
