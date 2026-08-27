@@ -2502,6 +2502,7 @@ static int handle_property_without_payload(struct msm_vidc_inst *inst,
 		 * schedule power collapse work (0 ms delay) since the HW will
 		 * remain idle until the client provides new RAW buffers.
 		 */
+		inst->decode_batch.fw_batch_paused = true;
 		if (inst->decode_batch.batch_pc_enable) {
 			inst->decode_batch.batch_ip_enable = true;
 

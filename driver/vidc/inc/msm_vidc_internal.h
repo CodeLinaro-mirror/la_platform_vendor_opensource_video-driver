@@ -986,6 +986,7 @@ struct msm_vidc_decode_batch {
 	bool                   batch_ip_enable;
 	bool                   batch_pc_enable;
 	bool                   batch_pc_evaluated;
+	bool                   fw_batch_paused;
 	u64                    pc_suspend_start_ns;
 	u64                    pc_total_time_us;
 };

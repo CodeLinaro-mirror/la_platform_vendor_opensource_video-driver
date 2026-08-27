@@ -2450,6 +2450,15 @@ int venus_hfi_queue_output_buffer(struct msm_vidc_inst *inst,
 	if (rc)
 		goto unlock;
 
+	if (inst->decode_batch.fw_batch_paused &&
+	    !inst->decode_batch.batch_pc_enable &&
+	    is_output_buffer(buffer->type)) {
+		hfi_buffer.flags |= HFI_BUF_HOST_FLAG_BATCH_START;
+		inst->decode_batch.fw_batch_paused = false;
+		i_vpr_h(inst, "%s: Resuming FW processing after last wait for RAW signal\n",
+			__func__);
+	}
+
 	rc = hfi_create_header(inst->packet, inst->packet_size,
 			   inst->session_id, core->header_id++);
 	if (rc)
