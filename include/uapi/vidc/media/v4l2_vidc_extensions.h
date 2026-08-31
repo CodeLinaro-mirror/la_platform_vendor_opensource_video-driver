@@ -561,4 +561,25 @@ enum v4l2_mpeg_vidc_hdr_format {
 /* Control to mark decoder session as image decode */
 #define V4L2_CID_MPEG_VIDC_IMAGE_MODE                         (VIDC_BASE + 0x78)
 
+/* Control to get first frame without delay */
+#define V4L2_CID_MPEG_VIDC_EARLY_FIRST_FRAME_OUTPUT          (VIDC_BASE + 0x80)
+/*
+ * early first frame output mode
+ * - VIDC_EARLY_FIRST_FRAME_DISABLE - Disable early first frame output.
+ * - VIDC_EARLY_FIRST_FRAME_ONLY - Enable early output for the very first
+ *   frame of the bitstream.
+ *     - Make sure decode-order of first frame is indeed display-order
+ *     of first frame.
+ *     - Bypass standard reordering delay strictly for the very first
+ *     frame of the bitstream and output it immediately after decoding.
+ *     - Reduce hardware decoder first frame latency.
+ * - VIDC_EARLY_FIRST_FRAME_IN_SEQUENCE - Early output for the first
+ *   frame of every new sequence, not supported currently.
+ */
+enum v4l2_mpeg_vidc_early_first_frame {
+	VIDC_EARLY_FIRST_FRAME_DISABLE       = 0x0,
+	VIDC_EARLY_FIRST_FRAME_ONLY          = 0x1,
+	VIDC_EARLY_FIRST_FRAME_IN_SEQUENCE   = 0x2,
+};
+
 #endif
