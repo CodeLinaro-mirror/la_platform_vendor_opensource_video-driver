@@ -6,6 +6,8 @@
 
 #include <linux/delay.h>
 #include <linux/reset.h>
+#include <linux/pm_domain.h>
+#include <linux/version.h>
 #include <media/videobuf2-core.h>
 
 #include "msm_vidc_iris5.h"
@@ -1247,6 +1249,75 @@ static int wait_for_wfi(struct msm_vidc_core *core)
 	return rc;
 }
 
+static int __switch_gdsc_to_swmode_v2(struct msm_vidc_core *core,
+	struct power_domain_info *pdinfo)
+{
+	int rc = -EOPNOTSUPP;
+
+#if (KERNEL_VERSION(6, 11, 0) <= LINUX_VERSION_CODE)
+	rc = dev_pm_genpd_set_hwmode(pdinfo->genpd_dev, false);
+#endif
+	if (rc == -EOPNOTSUPP) {
+		if (core->venus_ops && core->venus_ops->switch_gdsc_mode)
+			rc = call_venus_op(core, switch_gdsc_mode, core, true);
+	}
+
+	if (rc < 0) {
+		d_vpr_e("%s: failed to set sw mode: %s\n",
+			__func__, pdinfo->name);
+		return rc;
+	}
+	d_vpr_h("%s: moved power domain %s into sw ctrl\n",
+		__func__, pdinfo->name);
+
+	return 0;
+}
+
+static int switch_gdsc_to_swmode_v2(struct msm_vidc_core *core)
+{
+	struct power_domain_info *pdinfo;
+
+	venus_hfi_for_each_power_domain_reverse(core, pdinfo) {
+		if (!pdinfo->hw_enable) {
+			d_vpr_h("%s: skip disabled hw domain %s\n", __func__, pdinfo->name);
+			continue;
+		}
+		/* skip non-collapsible domain */
+		if (!pdinfo->hw_power_collapse)
+			continue;
+		__switch_gdsc_to_swmode_v2(core, pdinfo);
+	}
+
+	return 0;
+}
+
+static int __acquire_power_domains_v2(struct msm_vidc_core *core)
+{
+	int rc = 0;
+
+	if (!is_core_sub_state(core, CORE_SUBSTATE_GDSC_HANDOFF)) {
+		d_vpr_h("%s: power domains are already in SW ctrl mode\n",
+			__func__);
+		return 0;
+	}
+
+	rc = switch_gdsc_to_swmode_v2(core);
+	if (rc) {
+		d_vpr_e("%s: failed to switch GDSC into SW control, err: %d\n", __func__, rc);
+		return rc;
+	}
+
+	d_vpr_h("%s: moved power doamin into SW control\n", __func__);
+	msm_vidc_change_core_sub_state(core, CORE_SUBSTATE_GDSC_HANDOFF, 0, __func__);
+
+	return 0;
+}
+
+static int __hand_off_power_domains_v2(struct msm_vidc_core *core)
+{
+	return call_res_op(core, gdsc_hw_ctrl, core);
+}
+
 static int __power_off_iris5(struct msm_vidc_core *core)
 {
 	int rc = 0;
@@ -1262,7 +1333,7 @@ static int __power_off_iris5(struct msm_vidc_core *core)
 	if (rc)
 		d_vpr_e("%s: resetting core clocks failed\n", __func__);
 
-	rc = call_res_op(core, gdsc_sw_ctrl, core);
+	rc = __acquire_power_domains_v2(core);
 	if (rc)
 		d_vpr_e("%s: gdsc_sw_ctrl failed\n", __func__);
 
@@ -1545,7 +1616,7 @@ static int __power_on_hardware_iris5(struct msm_vidc_core *core)
 			goto fail_regulator_vpp1;
 	}
 
-	rc = call_res_op(core, gdsc_sw_ctrl, core);
+	rc = __acquire_power_domains_v2(core);
 	if (rc)
 		goto fail_sw_ctrl;
 
@@ -1647,7 +1718,7 @@ static int __power_on_apv_iris5(struct msm_vidc_core *core)
 	if (rc)
 		goto fail_regulator;
 
-	rc = call_res_op(core, gdsc_sw_ctrl, core);
+	rc = __acquire_power_domains_v2(core);
 	if (rc)
 		goto fail_sw_ctrl;
 
@@ -1939,12 +2010,12 @@ static int __hw_ctrl_gdsc_iris5(struct msm_vidc_core *core)
 	if (rc)
 		return rc;
 
-	return call_res_op(core, gdsc_hw_ctrl, core);
+	return __hand_off_power_domains_v2(core);
 }
 
 static int __sw_ctrl_gdsc_iris5(struct msm_vidc_core *core)
 {
-	return call_res_op(core, gdsc_sw_ctrl, core);
+	return __acquire_power_domains_v2(core);
 }
 
 int msm_vidc_adjust_min_quality_iris5p(void *instance, struct v4l2_ctrl *ctrl)
