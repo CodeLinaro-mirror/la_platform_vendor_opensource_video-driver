@@ -48,17 +48,50 @@ struct msm_vdec_prop_type_handle {
 };
 
 /*
+ * Returns the default decode batch size for this instance, based on the
+ * codec and the current bitstream resolution.
+ *
+ * DECODE_BATCH_SIZE holds the batch size to use, and DECODE_BATCH_SIZE_MBPF
+ * the max macroblocks per frame up to which it applies. Both are instance
+ * capabilities, so a platform enables the bigger batch size only for the
+ * codecs it has been characterized for. Codecs without these capabilities
+ * read 0 and retain the generic default, which keeps older chipsets
+ * unchanged.
+ *
+ * Macroblocks per frame is used instead of a width and height comparison,
+ * as the macroblock count stays the same when width and height are
+ * swapped. So rotated (portrait) clips and non standard aspect ratios are
+ * treated the same way as their landscape counterparts.
+ */
+static u32 msm_vdec_default_decode_batch_size(struct msm_vidc_inst *inst)
+{
+	struct v4l2_format *f = &inst->fmts[OUTPUT_PORT];
+	u32 batch_size, batch_size_mbpf, mbpf;
+
+	batch_size = inst->capabilities[DECODE_BATCH_SIZE].value;
+	batch_size_mbpf = inst->capabilities[DECODE_BATCH_SIZE_MBPF].value;
+	if (!batch_size || !batch_size_mbpf)
+		return MAX_DEC_BATCH_SIZE;
+
+	mbpf = NUM_MBS_PER_FRAME(f->fmt.pix_mp.height, f->fmt.pix_mp.width);
+	if (mbpf > batch_size_mbpf)
+		return MAX_DEC_BATCH_SIZE;
+
+	return batch_size;
+}
+
+/*
  * Returns the decode batch size to be configured for this instance.
  *
  * If a valid override is configured via the "decode_batch_size" debugfs
  * node (msm_vidc_debug_batch_size), driver validates the value against
  * [MIN_DEC_BATCH_SIZE_LIMIT, MAX_DEC_BATCH_SIZE_LIMIT] before using it.
  * If the debugfs value is unset (0) or out of range, driver falls back
- * to the default MAX_DEC_BATCH_SIZE.
+ * to the codec and resolution specific default.
  */
 static u32 msm_vdec_get_decode_batch_size(struct msm_vidc_inst *inst)
 {
-	u32 batch_size = MAX_DEC_BATCH_SIZE;
+	u32 batch_size = msm_vdec_default_decode_batch_size(inst);
 	u32 debugfs_batch_size = msm_vidc_debug_batch_size;
 
 	if (!debugfs_batch_size)
@@ -77,6 +110,32 @@ static u32 msm_vdec_get_decode_batch_size(struct msm_vidc_inst *inst)
 		__func__, debugfs_batch_size);
 
 	return debugfs_batch_size;
+}
+
+/*
+ * Re-evaluate the decode batch size whenever the bitstream resolution
+ * changes, i.e. on input port s_fmt and on DRC. Must be called before the
+ * buffer counts are recalculated, as the batch size decides the extra
+ * input and output buffer counts.
+ */
+static void msm_vdec_update_decode_batch_size(struct msm_vidc_inst *inst)
+{
+	struct msm_vidc_core *core;
+	u32 batch_size;
+
+	core = inst->core;
+
+	if (!core->capabilities[DECODE_BATCH].value)
+		return;
+
+	batch_size = msm_vdec_get_decode_batch_size(inst);
+	if (batch_size == inst->decode_batch.size)
+		return;
+
+	i_vpr_h(inst, "%s: decode batch size changed from %u to %u\n",
+		__func__, inst->decode_batch.size, batch_size);
+
+	inst->decode_batch.size = batch_size;
 }
 
 static int msm_vdec_codec_change(struct msm_vidc_inst *inst, u32 v4l2_codec)
@@ -2818,6 +2877,7 @@ int msm_vdec_s_fmt(struct msm_vidc_inst *inst, struct v4l2_format *f)
 		fmt->fmt.pix_mp.plane_fmt[0].bytesperline = 0;
 		fmt->fmt.pix_mp.plane_fmt[0].sizeimage = call_session_op(core,
 			buffer_size, inst, MSM_VIDC_BUF_INPUT);
+
 		inst->buffers.input.min_count = call_session_op(core,
 			min_count, inst, MSM_VIDC_BUF_INPUT);
 		inst->buffers.input.extra_count = call_session_op(core,
@@ -2905,6 +2965,12 @@ int msm_vdec_s_fmt(struct msm_vidc_inst *inst, struct v4l2_format *f)
 			colorformat, f->fmt.pix_mp.width);
 		fmt->fmt.pix_mp.plane_fmt[0].sizeimage = call_session_op(core,
 			buffer_size, inst, MSM_VIDC_BUF_OUTPUT);
+
+		/*
+		 * resolution is known now, re-evaluate the batch size before
+		 * the input buffer counts are recalculated below
+		 */
+		msm_vdec_update_decode_batch_size(inst);
 
 		if (!inst->bufq[INPUT_PORT].vb2q->streaming)
 			inst->buffers.output.min_count = call_session_op(core,

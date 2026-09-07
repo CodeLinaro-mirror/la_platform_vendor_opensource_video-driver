@@ -368,6 +368,8 @@ enum msm_vidc_hdr_format {
 	CAP(BATCH_FPS)                            \
 	CAP(BATCH_PC_MBPF)                        \
 	CAP(BATCH_PC_FPS)                         \
+	CAP(DECODE_BATCH_SIZE)                    \
+	CAP(DECODE_BATCH_SIZE_MBPF)               \
 	CAP(LOSSLESS_MBPF)                        \
 	CAP(SECURE_MBPF)                          \
 	CAP(FRAME_RATE)                           \
