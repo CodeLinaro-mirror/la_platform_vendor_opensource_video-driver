@@ -1515,6 +1515,9 @@ static int msm_vidc_decide_work_mode_iris4(struct msm_vidc_inst *inst)
 
 		if (!inst->capabilities[GOP_SIZE].value)
 			work_mode = MSM_VIDC_STAGE_2;
+
+		if (is_low_vbv_delay(inst))
+			work_mode = MSM_VIDC_STAGE_1;
 	} else {
 		i_vpr_e(inst, "%s: invalid session type\n", __func__);
 		return -EINVAL;
@@ -1562,6 +1565,8 @@ static int msm_vidc_decide_work_route_iris4(struct msm_vidc_inst *inst)
 		if (slice_mode == V4L2_MPEG_VIDEO_MULTI_SLICE_MODE_MAX_BYTES)
 			work_route = MSM_VIDC_PIPE_1;
 
+		if (is_low_vbv_delay(inst))
+			work_route = MSM_VIDC_PIPE_1;
 	} else {
 		i_vpr_e(inst, "%s: invalid session type\n", __func__);
 		return -EINVAL;
@@ -1963,6 +1968,20 @@ int msm_vidc_adjust_bitrate_boost_iris4(void *instance, struct v4l2_ctrl *ctrl)
 adjust:
 	msm_vidc_update_cap_value(inst, BITRATE_BOOST, adjusted_value, __func__);
 
+	return 0;
+}
+
+int msm_vidc_adjust_vbv_delay_iris4(void *instance, struct v4l2_ctrl *ctrl)
+{
+	struct msm_vidc_inst *inst = (struct msm_vidc_inst *)instance;
+	s32 adjusted_value = ctrl ? ctrl->val : inst->capabilities[VBV_DELAY].value;
+
+	if (adjusted_value > 100 && adjusted_value < 200)
+		adjusted_value = 200;
+	else if (adjusted_value > 200 && adjusted_value < 300)
+		adjusted_value = 300;
+
+	msm_vidc_update_cap_value(inst, VBV_DELAY, adjusted_value, __func__);
 	return 0;
 }
 

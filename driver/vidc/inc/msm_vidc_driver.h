@@ -69,6 +69,16 @@ static inline bool is_c2pa_session(struct msm_vidc_inst *inst)
 	return !!(inst->capabilities[C2PA_MODE].value);
 }
 
+static inline bool is_low_vbv_delay(struct msm_vidc_inst *inst)
+{
+	if (inst->hfi_rc_type != HFI_RC_CBR_CFR &&
+	    inst->hfi_rc_type != HFI_RC_CBR_VFR)
+		return false;
+
+	return inst->capabilities[VBV_DELAY].value >= 34 &&
+	       inst->capabilities[VBV_DELAY].value <= 100;
+}
+
 static inline bool is_input_buffer(enum msm_vidc_buffer_type buffer_type)
 {
 	return buffer_type == MSM_VIDC_BUF_INPUT;
