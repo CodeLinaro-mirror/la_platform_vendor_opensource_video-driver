@@ -323,6 +323,7 @@ static u32 msm_vidc_decoder_dpb_size_iris5(struct msm_vidc_inst *inst)
 		interlace = 1;
 
 	if (color_fmt == MSM_VIDC_FMT_NV12 ||
+		color_fmt == MSM_VIDC_FMT_NV21 ||
 		color_fmt == MSM_VIDC_FMT_NV12C) {
 		color_fmt = MSM_VIDC_FMT_NV12C;
 		HFI_NV12_UBWC_IL_CALC_BUF_SIZE_V2(size, width, height,
