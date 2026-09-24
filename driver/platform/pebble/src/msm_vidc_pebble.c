@@ -339,7 +339,7 @@ static const struct msm_platform_core_capability core_data_pebble[] = {
 	{DCVS, 1},
 	{DECODE_BATCH, 1},
 	{DECODE_BATCH_TIMEOUT, 200},
-	{DECODE_BATCH_PC, 1},
+	{DECODE_BATCH_PC, 0},
 	{STATS_TIMEOUT_MS, 2000},
 	{AV_SYNC_WINDOW_SIZE, 40},
 	{NON_FATAL_FAULTS, 1},
