@@ -3527,8 +3527,8 @@ int msm_vidc_adjust_dec_output_rx_fence_type(void *instance, struct v4l2_ctrl *c
 	struct msm_vidc_core *core = inst->core;
 	s64 adjusted_value, output_fence_enable = 0;
 
-	if (msm_vidc_get_parent_value(inst, INPUT_TX_FENCE_TYPE,
-			INPUT_TX_FENCE_ENABLE, &output_fence_enable, __func__))
+	if (msm_vidc_get_parent_value(inst, OUTPUT_RX_FENCE_TYPE,
+			OUTPUT_RX_FENCE_ENABLE, &output_fence_enable, __func__))
 		return -EINVAL;
 
 	adjusted_value = ctrl ? ctrl->val :

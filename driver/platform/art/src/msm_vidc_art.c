@@ -443,20 +443,6 @@ static struct msm_platform_inst_capability instance_cap_data_art[] = {
 		HFI_PROP_RX_FENCE_ID_OUTPUT,
 		CAP_FLAG_OUTPUT_PORT},
 
-	/* enable input rx fence feature */
-	{INPUT_RX_FENCE_ENABLE, DEC, H264 | HEVC | VVC | VP9 | AV1,
-		0, 1, 1, 0,
-		V4L2_CID_MPEG_VIDC_INPUT_RX_FENCE_ENABLE,
-		HFI_PROP_RX_FENCE_ID_INPUT,
-		CAP_FLAG_INPUT_PORT},
-
-	/* enable input tx fence feature */
-	{INPUT_TX_FENCE_ENABLE, DEC, H264 | HEVC | VVC | VP9 | AV1,
-		0, 1, 1, 0,
-		V4L2_CID_MPEG_VIDC_INPUT_TX_FENCE_ENABLE,
-		HFI_PROP_TX_FENCE_ID_INPUT,
-		CAP_FLAG_INPUT_PORT},
-
 	/*
 	 * Client to do set_ctrl with OUTPUT_TX_FENCE_ID to set fence_id
 	 * and then client will do get_ctrl with OUTPUT_TX_FENCE_FD to get
@@ -479,36 +465,6 @@ static struct msm_platform_inst_capability instance_cap_data_art[] = {
 		V4L2_CID_MPEG_VIDC_FENCE_INFO,
 		0,
 		CAP_FLAG_BLOB | CAP_FLAG_DYNAMIC_ALLOWED},
-
-	/*
-	 * Client to do set_ctrl with INPUT_RX_FENCE_FD to set fence_fd.
-	 * Driver will import fence_fd and uses underlyling fence.
-	 */
-	{INPUT_RX_FENCE_FD, DEC, CODECS_ALL,
-		INVALID_FD, INT_MAX, 1, INVALID_FD,
-		V4L2_CID_MPEG_VIDC_INPUT_RX_FENCE_FD,
-		0,
-		CAP_FLAG_DYNAMIC_ALLOWED | CAP_FLAG_INPUT_PORT},
-
-	/* Fence type for input rx buffer */
-	{INPUT_RX_FENCE_TYPE, DEC, H264 | HEVC | VVC | VP9 | AV1,
-		MSM_VIDC_FENCE_NONE, MSM_VIDC_SYNX_V2_FENCE,
-		BIT(MSM_VIDC_FENCE_NONE) | BIT(MSM_VIDC_SW_FENCE) |
-			BIT(MSM_VIDC_SYNX_V2_FENCE),
-		MSM_VIDC_FENCE_NONE,
-		V4L2_CID_MPEG_VIDC_INPUT_RX_FENCE_TYPE,
-		HFI_PROP_RX_FENCE_TYPE,
-		CAP_FLAG_INPUT_PORT | CAP_FLAG_MENU},
-
-	/* Fence type for input tx buffer */
-	{INPUT_TX_FENCE_TYPE, DEC, H264 | HEVC | VVC | VP9 | AV1,
-		MSM_VIDC_FENCE_NONE, MSM_VIDC_SYNX_V2_FENCE,
-		BIT(MSM_VIDC_FENCE_NONE) | BIT(MSM_VIDC_SW_FENCE) |
-			BIT(MSM_VIDC_SYNX_V2_FENCE),
-		MSM_VIDC_FENCE_NONE,
-		V4L2_CID_MPEG_VIDC_INPUT_TX_FENCE_TYPE,
-		HFI_PROP_TX_FENCE_TYPE,
-		CAP_FLAG_INPUT_PORT | CAP_FLAG_MENU},
 
 	{OUTPUT_RX_FENCE_TYPE, DEC, H264 | HEVC | VVC | VP9 | AV1,
 		MSM_VIDC_FENCE_NONE, MSM_VIDC_SYNX_V2_FENCE,
@@ -3471,30 +3427,10 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_art[
 		NULL,
 		NULL},
 
-	{INPUT_RX_FENCE_ENABLE, DEC, H264 | HEVC | VVC | AV1 | VP9,
-		{INPUT_RX_FENCE_TYPE},
-		NULL,
-		NULL},
-
-	{INPUT_TX_FENCE_ENABLE, DEC, H264 | HEVC | VVC | AV1 | VP9,
-		{INPUT_TX_FENCE_TYPE},
-		NULL,
-		NULL},
-
 	{OUTPUT_RX_FENCE_ENABLE, DEC, H264 | HEVC | VVC | AV1 | VP9,
 		{OUTPUT_RX_FENCE_TYPE},
 		NULL,
 		NULL},
-
-	{INPUT_RX_FENCE_TYPE, DEC, H264 | HEVC | VVC | VP9 | AV1,
-		{0},
-		msm_vidc_adjust_dec_input_rx_fence_type,
-		msm_vidc_set_u32},
-
-	{INPUT_TX_FENCE_TYPE, DEC, H264 | HEVC | VVC | VP9 | AV1,
-		{0},
-		msm_vidc_adjust_dec_input_tx_fence_type,
-		msm_vidc_set_u32},
 
 	{OUTPUT_TX_FENCE_TYPE, DEC, H264 | HEVC | VVC | VP9 | AV1,
 		{0},
@@ -4459,16 +4395,12 @@ static const u32 art_vdec_input_properties_avc[] = {
 	HFI_PROP_NO_OUTPUT,
 	HFI_PROP_SUBFRAME_INPUT,
 	HFI_PROP_DPB_LIST,
-	HFI_PROP_TX_FENCE_ID_INPUT,
-	HFI_PROP_RX_FENCE_ID_INPUT,
 };
 
 static const u32 art_vdec_input_properties_hevc[] = {
 	HFI_PROP_NO_OUTPUT,
 	HFI_PROP_SUBFRAME_INPUT,
 	HFI_PROP_DPB_LIST,
-	HFI_PROP_TX_FENCE_ID_INPUT,
-	HFI_PROP_RX_FENCE_ID_INPUT,
 };
 
 static const u32 art_vdec_input_properties_vvc[] = {
