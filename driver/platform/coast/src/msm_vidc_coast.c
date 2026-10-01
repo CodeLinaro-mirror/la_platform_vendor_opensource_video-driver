@@ -129,11 +129,11 @@ static struct color_format_info color_format_data_coast[] = {
 static struct color_primaries_info color_primaries_data_coast[] = {
 	{
 		.v4l2_color_primaries  = V4L2_COLORSPACE_DEFAULT,
-		.vidc_color_primaries  = MSM_VIDC_PRIMARIES_RESERVED,
+		.vidc_color_primaries  = MSM_VIDC_PRIMARIES_UNSPECIFIED,
 	},
 	{
 		.v4l2_color_primaries  = V4L2_COLORSPACE_DEFAULT,
-		.vidc_color_primaries  = MSM_VIDC_PRIMARIES_UNSPECIFIED,
+		.vidc_color_primaries  = MSM_VIDC_PRIMARIES_RESERVED,
 	},
 	{
 		.v4l2_color_primaries  = V4L2_COLORSPACE_REC709,
@@ -180,11 +180,11 @@ static struct color_primaries_info color_primaries_data_coast[] = {
 static struct transfer_char_info transfer_char_data_coast[] = {
 	{
 		.v4l2_transfer_char  = V4L2_XFER_FUNC_DEFAULT,
-		.vidc_transfer_char  = MSM_VIDC_TRANSFER_RESERVED,
+		.vidc_transfer_char  = MSM_VIDC_TRANSFER_UNSPECIFIED,
 	},
 	{
 		.v4l2_transfer_char  = V4L2_XFER_FUNC_DEFAULT,
-		.vidc_transfer_char  = MSM_VIDC_TRANSFER_UNSPECIFIED,
+		.vidc_transfer_char  = MSM_VIDC_TRANSFER_RESERVED,
 	},
 	{
 		.v4l2_transfer_char  = V4L2_XFER_FUNC_709,
@@ -238,16 +238,20 @@ static struct transfer_char_info transfer_char_data_coast[] = {
 		.v4l2_transfer_char  = V4L2_XFER_FUNC_VIDC_HLG,
 		.vidc_transfer_char  = MSM_VIDC_TRANSFER_BT2100_2_HLG,
 	},
+	{
+		.v4l2_transfer_char  = V4L2_XFER_FUNC_VIDC_CUSTLOG,
+		.vidc_transfer_char  = MSM_VIDC_TRANSFER_CUSTLOG,
+	},
 };
 
 static struct matrix_coeff_info matrix_coeff_data_coast[] = {
 	{
 		.v4l2_matrix_coeff  = V4L2_YCBCR_ENC_DEFAULT,
-		.vidc_matrix_coeff  = MSM_VIDC_MATRIX_COEFF_RESERVED,
+		.vidc_matrix_coeff  = MSM_VIDC_MATRIX_COEFF_UNSPECIFIED,
 	},
 	{
 		.v4l2_matrix_coeff  = V4L2_YCBCR_ENC_DEFAULT,
-		.vidc_matrix_coeff  = MSM_VIDC_MATRIX_COEFF_UNSPECIFIED,
+		.vidc_matrix_coeff  = MSM_VIDC_MATRIX_COEFF_RESERVED,
 	},
 	{
 		.v4l2_matrix_coeff  = V4L2_YCBCR_VIDC_SRGB_OR_SMPTE_ST428,
@@ -325,6 +329,7 @@ static struct msm_platform_core_capability core_data_coast_v0[] = {
 	{DEVICE_CAPS, V4L2_CAP_VIDEO_M2M_MPLANE | V4L2_CAP_META_CAPTURE |
 		V4L2_CAP_STREAMING},
 	{SUPPORTS_REQUESTS, 0},
+	{SUPPORTS_MINIDUMP, 1},
 };
 
 static struct msm_platform_core_capability core_data_coast_v1[] = {
@@ -365,6 +370,7 @@ static struct msm_platform_core_capability core_data_coast_v1[] = {
 	{DEVICE_CAPS, V4L2_CAP_VIDEO_M2M_MPLANE | V4L2_CAP_META_CAPTURE |
 		V4L2_CAP_STREAMING},
 	{SUPPORTS_REQUESTS, 0},
+	{SUPPORTS_MINIDUMP, 1},
 };
 
 static struct msm_platform_inst_capability instance_cap_data_coast_v0[] = {
@@ -565,6 +571,18 @@ static struct msm_platform_inst_capability instance_cap_data_coast_v0[] = {
 	{CLIENT_ID, ENC | DEC, CODECS_ALL,
 		INVALID_CLIENT_ID, INT_MAX, 1, INVALID_CLIENT_ID,
 		V4L2_CID_MPEG_VIDC_CLIENT_ID},
+
+	{VIDC_LOG_LEVEL, ENC | DEC, CODECS_ALL,
+		0, INT_MAX, 1, DRV_LOG,
+		V4L2_CID_MPEG_VIDC_LOG_LEVEL,
+		0,
+		CAP_FLAG_DYNAMIC_ALLOWED},
+
+	{FW_LOG_LEVEL, ENC | DEC, CODECS_ALL,
+		0, INT_MAX, 1, FW_LOG,
+		V4L2_CID_MPEG_VIDC_FIRMWARE_LOG_LEVEL,
+		0,
+		CAP_FLAG_DYNAMIC_ALLOWED},
 
 	{SECURE_MODE, ENC | DEC, H264 | HEVC | VP9 | AV1,
 		0, 1, 1, 0,
@@ -2949,6 +2967,18 @@ static struct msm_platform_inst_capability instance_cap_data_coast_v1[] = {
 	{CLIENT_ID, ENC | DEC, CODECS_ALL,
 		INVALID_CLIENT_ID, INT_MAX, 1, INVALID_CLIENT_ID,
 		V4L2_CID_MPEG_VIDC_CLIENT_ID},
+
+	{VIDC_LOG_LEVEL, ENC | DEC, CODECS_ALL,
+		0, INT_MAX, 1, DRV_LOG,
+		V4L2_CID_MPEG_VIDC_LOG_LEVEL,
+		0,
+		CAP_FLAG_DYNAMIC_ALLOWED},
+
+	{FW_LOG_LEVEL, ENC | DEC, CODECS_ALL,
+		0, INT_MAX, 1, FW_LOG,
+		V4L2_CID_MPEG_VIDC_FIRMWARE_LOG_LEVEL,
+		0,
+		CAP_FLAG_DYNAMIC_ALLOWED},
 
 	{SECURE_MODE, ENC | DEC, H264 | HEVC | VP9 | AV1,
 		0, 1, 1, 0,
