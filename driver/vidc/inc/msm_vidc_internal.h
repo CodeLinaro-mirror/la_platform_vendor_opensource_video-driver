@@ -98,6 +98,12 @@ enum msm_vidc_hdr_format {
 	MSM_VIDC_HDR_FMT_VIVID      = 0x2,
 };
 
+enum msm_vidc_early_first_frame_output {
+	MSM_VIDC_EARLY_FIRST_FRAME_DISABLE      = 0x0,
+	MSM_VIDC_EARLY_FIRST_FRAME_ONLY         = 0x1,
+	MSM_VIDC_EARLY_FIRST_FRAME_IN_SEQUENCE  = 0x2,
+};
+
 #define MSM_VIDC_METADATA_SIZE             (4 * 4096) /* 16 KB */
 #define ENCODE_INPUT_METADATA_SIZE         (512 * 4096) /* 2 MB */
 #define DECODE_INPUT_METADATA_SIZE         MSM_VIDC_METADATA_SIZE
@@ -330,6 +336,7 @@ enum msm_vidc_hdr_format {
 	CAP(DELIVERY_MODE)                        \
 	CAP(VUI_TIMING_INFO)                      \
 	CAP(SLICE_DECODE)                         \
+	CAP(EARLY_FIRST_FRAME_OUTPUT)             \
 	CAP(EARLY_NOTIFY_ENABLE)                  \
 	CAP(EARLY_NOTIFY_LINE_COUNT)              \
 	CAP(EARLY_NOTIFY_FENCE_COUNT)             \

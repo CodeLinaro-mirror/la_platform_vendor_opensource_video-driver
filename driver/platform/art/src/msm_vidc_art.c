@@ -1688,6 +1688,16 @@ static struct msm_platform_inst_capability instance_cap_data_art[] = {
 		HFI_PROP_CHROMA_QP_OFFSET,
 		CAP_FLAG_OUTPUT_PORT},
 
+	{EARLY_FIRST_FRAME_OUTPUT, DEC, H264 | HEVC | VVC,
+		MSM_VIDC_EARLY_FIRST_FRAME_DISABLE,
+		MSM_VIDC_EARLY_FIRST_FRAME_ONLY,
+		BIT(MSM_VIDC_EARLY_FIRST_FRAME_DISABLE) |
+		BIT(MSM_VIDC_EARLY_FIRST_FRAME_ONLY),
+		MSM_VIDC_EARLY_FIRST_FRAME_DISABLE,
+		V4L2_CID_MPEG_VIDC_EARLY_FIRST_FRAME_OUTPUT,
+		HFI_PROP_EARLY_FIRST_FRAME_OUTPUT,
+		CAP_FLAG_OUTPUT_PORT | CAP_FLAG_MENU},
+
 	{DISPLAY_DELAY_ENABLE, DEC, H264 | HEVC | VVC | VP9 | AV1,
 		0, 1, 1, 0,
 		V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY_ENABLE,
@@ -3962,6 +3972,11 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_art[
 		{0},
 		msm_vidc_adjust_chroma_qp_index_offset_iris35,
 		msm_vidc_set_chroma_qp_index_offset},
+
+	{EARLY_FIRST_FRAME_OUTPUT, DEC, H264 | HEVC | VVC,
+		{0},
+		NULL,
+		msm_vidc_set_u32_enum},
 
 	{DISPLAY_DELAY_ENABLE, DEC, H264 | HEVC | VVC | VP9 | AV1,
 		{OUTPUT_ORDER},

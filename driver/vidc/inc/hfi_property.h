@@ -822,6 +822,13 @@ enum hfi_hdr_format {
 
 #define HFI_PROP_SEI_AGTM_USERDATA                              0x030001D0
 
+enum hfi_early_first_frame_output_type {
+	HFI_EARLY_FIRST_FRAME_DISABLE     = 0x0,
+	HFI_EARLY_FIRST_FRAME_ONLY        = 0x1,
+	HFI_EARLY_FIRST_FRAME_IN_SEQUENCE = 0x2,
+};
+#define HFI_PROP_EARLY_FIRST_FRAME_OUTPUT                       0x030001D2
+
 #define HFI_PROP_END                                            0x03FFFFFF
 
 #define HFI_SESSION_ERROR_BEGIN                                 0x04000000

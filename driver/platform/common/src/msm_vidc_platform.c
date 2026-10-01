@@ -1110,6 +1110,7 @@ int msm_vidc_v4l2_to_hfi_enum(struct msm_vidc_inst *inst,
 	case PARTITION_ID:
 	case CONTENT_ADAPTIVE_CODING_MODE:
 	case HDR_FORMAT:
+	case EARLY_FIRST_FRAME_OUTPUT:
 		*value = inst->capabilities[cap_id].value;
 		return 0;
 	case LAYER_TYPE:

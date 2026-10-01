@@ -264,6 +264,13 @@ static const char *const hdr_format_type[] = {
 	NULL,
 };
 
+static const char *const early_first_frame_output_type[] = {
+	"early_first_frame_disable",
+	"early_first_frame_only",
+	"early_first_frame_in_sequence",
+	NULL,
+};
+
 static const char * const *msm_vidc_get_qmenu_type(
 		struct msm_vidc_inst *inst, u32 cap_id)
 {
@@ -315,6 +322,8 @@ static const char * const *msm_vidc_get_qmenu_type(
 		return mpeg_video_output_scid;
 	case HDR_FORMAT:
 	    return hdr_format_type;
+	case EARLY_FIRST_FRAME_OUTPUT:
+		return early_first_frame_output_type;
 	default:
 		i_vpr_e(inst, "%s: No available qmenu for cap id %d\n",
 			__func__, cap_id);
