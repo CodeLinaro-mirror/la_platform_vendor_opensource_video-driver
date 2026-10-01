@@ -4221,15 +4221,18 @@ static const struct bw_table art_bw_table[] = {
 	{ "venus-llcc",  1000, 15000000 },
 };
 
+/* The below GDSCs order is important for acquire/handoff gdscs
+ * and hence, do not change the order
+ */
 /* name, hw_trigger, hw_enable */
 static struct pd_table art_pd_table[] = {
-	{ "iris-ctl", 0, 1 },
-	{ "vcodec",   1, 1 },
-	{ "vpp0",     1, 1 },
-	{ "vpp1",     1, 1 },
 	{ "apv",      1, 1 },
-	{ "cx-int",   1, 1 },
+	{ "vpp1",     1, 1 },
+	{ "vpp0",     1, 1 },
+	{ "vcodec",   1, 1 },
 	{ "mm-int",   1, 1 },
+	{ "cx-int",   1, 1 },
+	{ "iris-ctl", 0, 1 },
 };
 
 /* name, clock id, scaling */
