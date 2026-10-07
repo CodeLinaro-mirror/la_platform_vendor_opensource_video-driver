@@ -538,6 +538,7 @@ static int calculate_vsp_min_freq_iris5(struct api_calculation_input codec_input
 
 	if (codec_input.vsp_vpp_mode == CODEC_VSPVPP_MODE_2S) {
 		u32 corner_bitrate = bitrate_table_2stage_fp_iris5[index][bitrate_entry];
+		corner_bitrate = (corner_bitrate > 200) ? 200 : corner_bitrate;
 
 		if (codec_input.codec == CODEC_HEVC || codec_input.codec == CODEC_VVC) {
 			if (codec_input.hierachical_layer == CODEC_GOP_LOSSLESS) {
