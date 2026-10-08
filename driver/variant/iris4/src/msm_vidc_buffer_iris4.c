@@ -225,14 +225,21 @@ static u32 msm_vidc_decoder_persist_size_iris4(struct msm_vidc_inst *inst)
 {
 	u32 size = 0;
 	u32 rpu_enabled = 0;
+	u32 agtm_enabled = 0;
+	u32 persist_comv_enable = 0;
 
 	if (inst->capabilities[META_DOLBY_RPU].value)
 		rpu_enabled = 1;
 
+	if (inst->capabilities[META_AGTM].value)
+		agtm_enabled = 1;
+
+	persist_comv_enable = is_comv_bitstream_cb(inst);
+
 	if (inst->codec == MSM_VIDC_H264) {
 		HFI_BUFFER_PERSIST_H264D(size, rpu_enabled);
 	} else if (inst->codec == MSM_VIDC_HEVC || inst->codec == MSM_VIDC_HEIC) {
-		HFI_BUFFER_PERSIST_H265D_IRIS4(size, rpu_enabled);
+		HFI_BUFFER_PERSIST_H265D_IRIS4(size, rpu_enabled, agtm_enabled);
 	} else if (inst->codec == MSM_VIDC_VP9) {
 		HFI_BUFFER_PERSIST_VP9D_IRIS4(size);
 	} else if (inst->codec == MSM_VIDC_AV1) {
@@ -246,9 +253,11 @@ static u32 msm_vidc_decoder_persist_size_iris4(struct msm_vidc_inst *inst)
 		if (inst->capabilities[DRAP].value)
 			HFI_BUFFER_PERSIST_AV1D(size,
 				inst->capabilities[FRAME_WIDTH].max,
-				inst->capabilities[FRAME_HEIGHT].max, 16, rpu_enabled);
+				inst->capabilities[FRAME_HEIGHT].max, 16, rpu_enabled,
+				persist_comv_enable, agtm_enabled);
 		else
-			HFI_BUFFER_PERSIST_AV1D(size, 0, 0, 0, rpu_enabled);
+			HFI_BUFFER_PERSIST_AV1D(size, 0, 0, 0, rpu_enabled,
+					persist_comv_enable, agtm_enabled);
 	} else if (inst->codec == MSM_VIDC_APV) {
 		HFI_BUFFER_PERSIST_APVD(size);
 	}
