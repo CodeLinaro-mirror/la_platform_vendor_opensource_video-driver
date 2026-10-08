@@ -673,6 +673,14 @@ static u32 msm_vidc_encoder_output_size_iris5(struct msm_vidc_inst *inst)
 	return frame_size;
 }
 
+static u32 msm_vidc_decoder_persist_comv_size_iris5(struct msm_vidc_inst *inst)
+{
+	u32 size = 0;
+
+	i_vpr_l(inst, "%s: size %d\n", __func__, size);
+	return size;
+}
+
 struct msm_vidc_buf_type_handle {
 	enum msm_vidc_buffer_type type;
 	u32 (*handle)(struct msm_vidc_inst *inst);
@@ -696,6 +704,7 @@ int msm_buffer_size_iris5(struct msm_vidc_inst *inst,
 		{MSM_VIDC_BUF_PERSIST,         msm_vidc_decoder_persist_size_iris5      },
 		{MSM_VIDC_BUF_DPB,             msm_vidc_decoder_dpb_size_iris5          },
 		{MSM_VIDC_BUF_PARTIAL_DATA,    msm_vidc_decoder_partial_data_size_iris5 },
+		{MSM_VIDC_BUF_PERSIST_COMV,    msm_vidc_decoder_persist_comv_size_iris5 },
 	};
 	static const struct msm_vidc_buf_type_handle enc_buf_type_handle[] = {
 		{MSM_VIDC_BUF_INPUT,           msm_vidc_encoder_input_size              },
