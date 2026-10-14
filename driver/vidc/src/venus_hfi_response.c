@@ -6,6 +6,7 @@
 
 #include <linux/irqreturn.h>
 #include <linux/types.h>
+#include <linux/ktime.h>
 
 #include "msm_vidc_internal.h"
 #include "hfi_packet.h"
@@ -2495,13 +2496,44 @@ static int handle_property_without_payload(struct msm_vidc_inst *inst,
 		break;
 	case HFI_PROP_WAIT_FOR_RAW_BUFFER:
 		/*
-		 * Ignore this notification. Input batching (batch_ip_enable)
-		 * and the deferred power collapse (try_suspend) are now
-		 * triggered directly in msm_vdec_qbuf_batch_output() as soon
-		 * as the first output buffer of a batch is queued to the
-		 * driver, instead of waiting for this firmware notification.
+		 * Firmware notifies host that no free RAW buffers are available.
+		 * Enable input batching so that the next input buffers are held
+		 * and queued together with the next output batch. Immediately
+		 * schedule power collapse work (0 ms delay) since the HW will
+		 * remain idle until the client provides new RAW buffers.
 		 */
-		i_vpr_h(inst, "%s: fw wait_for_raw_buffer received\n", __func__);
+		inst->decode_batch.fw_batch_paused = true;
+		if (inst->decode_batch.batch_pc_enable) {
+			inst->decode_batch.batch_ip_enable = true;
+
+			/*
+			 * Only collapse in steady state streaming. A seek takes
+			 * the session out of STREAMING, and a DRAIN or a DRC
+			 * leaves it in a transient sub state where firmware does
+			 * not complete the pending batch, so no buffer done
+			 * arrives to resume the HW once it has been suspended.
+			 */
+			if (!is_state(inst, MSM_VIDC_STREAMING) ||
+			    inst->sub_state != MSM_VIDC_SUB_STATE_NONE) {
+				i_vpr_h(inst, "%s: skip suspend, state %s sub state %s\n",
+					__func__, state_name(inst->state),
+					inst->sub_state_name);
+				break;
+			}
+
+			/* skip suspend if another session has opened since batch PC was enabled */
+			if (!is_single_session(inst)) {
+				i_vpr_l(inst, "%s: skip suspend, not a single session\n",
+					__func__);
+				break;
+			}
+
+			i_vpr_h(inst, "%s: fw waiting for raw buffers, scheduling power collapse\n",
+				__func__);
+			venus_hfi_schedule_power_collapse(inst->core);
+			if (msm_vidc_debug & VIDC_PERF)
+				inst->decode_batch.pc_suspend_start_ns = ktime_get_ns();
+		}
 		break;
 	default:
 		i_vpr_e(inst, "%s: invalid property %#x\n",

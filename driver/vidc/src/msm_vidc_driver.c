@@ -2842,6 +2842,26 @@ bool is_single_session(struct msm_vidc_inst *inst)
 	return count == 1;
 }
 
+bool is_any_encode_session(struct msm_vidc_inst *inst)
+{
+	struct msm_vidc_core *core;
+	struct msm_vidc_inst *i;
+	bool found = false;
+
+	core = inst->core;
+
+	core_lock(core, __func__);
+	list_for_each_entry(i, &core->instances, list) {
+		if (is_encode_session(i)) {
+			found = true;
+			break;
+		}
+	}
+	core_unlock(core, __func__);
+
+	return found;
+}
+
 int msm_vidc_session_command(struct msm_vidc_inst *inst,
 	u32 cmd, enum msm_vidc_port_type port, u32 payload_type,
 	void *payload, u32 payload_size, const char *func)
@@ -2963,15 +2983,20 @@ bool msm_vidc_allow_decode_batch(struct msm_vidc_inst *inst)
 		goto exit;
 	}
 
-	allow = is_single_session(inst);
-	if (!allow) {
-		i_vpr_h(inst, "%s: multiple sessions running\n", __func__);
-		goto exit;
-	}
-
+	/*
+	 * Redundant with the encoder session check below, which also walks
+	 * this inst. Kept because it is a cheap inline domain compare that
+	 * short circuits encoder sessions without taking the core lock.
+	 */
 	allow = is_decode_session(inst);
 	if (!allow) {
 		i_vpr_h(inst, "%s: not a decoder session\n", __func__);
+		goto exit;
+	}
+
+	allow = !is_any_encode_session(inst);
+	if (!allow) {
+		i_vpr_h(inst, "%s: encoder session running\n", __func__);
 		goto exit;
 	}
 
@@ -2984,12 +3009,6 @@ bool msm_vidc_allow_decode_batch(struct msm_vidc_inst *inst)
 	allow = !is_image_session(inst);
 	if (!allow) {
 		i_vpr_h(inst, "%s: image session\n", __func__);
-		goto exit;
-	}
-
-	allow = is_realtime_session(inst);
-	if (!allow) {
-		i_vpr_h(inst, "%s: non-realtime session\n", __func__);
 		goto exit;
 	}
 
@@ -5318,7 +5337,6 @@ void msm_vidc_batch_handler(struct work_struct *work)
 
 	if (inst->decode_batch.batch_ip_enable && inst->decode_batch.batch_pc_enable) {
 		i_vpr_h(inst, "%s: queue pending input batch buffers\n", __func__);
-		inst->decode_batch.try_suspend = false;
 		rc = msm_vidc_queue_deferred_buffers(inst, MSM_VIDC_BUF_INPUT);
 		if (rc) {
 			i_vpr_e(inst, "%s: input batch qbufs failed\n", __func__);

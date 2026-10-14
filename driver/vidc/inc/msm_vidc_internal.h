@@ -375,6 +375,8 @@ enum msm_vidc_early_first_frame_output {
 	CAP(BATCH_FPS)                            \
 	CAP(BATCH_PC_MBPF)                        \
 	CAP(BATCH_PC_FPS)                         \
+	CAP(DECODE_BATCH_SIZE)                    \
+	CAP(DECODE_BATCH_SIZE_MBPF)               \
 	CAP(LOSSLESS_MBPF)                        \
 	CAP(SECURE_MBPF)                          \
 	CAP(FRAME_RATE)                           \
@@ -991,9 +993,9 @@ struct msm_vidc_decode_batch {
 	u32                    size;
 	struct delayed_work    work;
 	bool                   batch_ip_enable;
-	bool                   try_suspend;
 	bool                   batch_pc_enable;
 	bool                   batch_pc_evaluated;
+	bool                   fw_batch_paused;
 	u64                    pc_suspend_start_ns;
 	u64                    pc_total_time_us;
 };

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
  * Copyright (c) 2020-2021, The Linux Foundation. All rights reserved.
- * Copyright (c) 2023-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #ifndef __H_MSM_VIDC_BUFFER_H__
@@ -18,8 +18,6 @@ enum msm_vidc_buffer_type;
 
 #define DCVS_ENC_EXTRA_INPUT_BUFFERS  4
 #define DCVS_DEC_EXTRA_OUTPUT_BUFFERS 4
-
-#define DECODE_BATCH_PC_EXTRA_INPUT_BUFFERS 2
 
 u32 msm_vidc_input_min_count(struct msm_vidc_inst *inst);
 u32 msm_vidc_output_min_count(struct msm_vidc_inst *inst);

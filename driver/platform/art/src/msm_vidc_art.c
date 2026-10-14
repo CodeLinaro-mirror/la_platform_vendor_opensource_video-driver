@@ -297,11 +297,21 @@ static struct msm_platform_inst_capability instance_cap_data_art[] = {
 
 	{BATCH_FPS, DEC, H264 | HEVC | VVC | VP9 | AV1 | APV, 1, 120, 1, 120},
 
-	/* max mbpf for batch power collapse: (1920 * 1088) / 256 = 1080p */
-	{BATCH_PC_MBPF, DEC, H264 | HEVC | VVC | VP9 | AV1, 64, 8160, 1, 8160},
+	/* max mbpf for batch power collapse: (8192 * 4320) / 256, covers both 8K UHD and 8K DCI */
+	{BATCH_PC_MBPF, DEC, H264 | HEVC | VVC | VP9 | AV1, 64, 138240, 1, 138240},
 
 	/* max fps for batch power collapse */
-	{BATCH_PC_FPS, DEC, H264 | HEVC | VVC | VP9 | AV1, 1, 45, 1, 45},
+	{BATCH_PC_FPS, DEC, H264 | HEVC | VVC | VP9 | AV1, 1, 85, 1, 85},
+
+	/*
+	 * decode batch size, and the max mbpf up to which it applies.
+	 * enabled only for VP9 and AV1 here, remaining codecs fall back to
+	 * the driver default. mbpf limit is (2048 * 1088) / 256, so rotated
+	 * (portrait) clips are covered as well.
+	 */
+	{DECODE_BATCH_SIZE, DEC, VP9 | AV1, 1, 32, 1, 10},
+
+	{DECODE_BATCH_SIZE_MBPF, DEC, VP9 | AV1, 64, 138240, 1, 8704},
 
 	{SECURE_MBPF, ENC | DEC, H264 | HEVC | VVC | VP9 | AV1 | APV, 64, 36864, 1, 36864},
 

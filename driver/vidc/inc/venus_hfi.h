@@ -70,6 +70,7 @@ int venus_hfi_core_deinit(struct msm_vidc_core *core, bool force);
 int venus_hfi_cmdq_write(struct msm_vidc_core *core, void *pkt);
 int venus_hfi_noc_error_info(struct msm_vidc_core *core);
 int venus_hfi_suspend(struct msm_vidc_core *core);
+void venus_hfi_schedule_power_collapse(struct msm_vidc_core *core);
 int venus_hfi_set_crc(struct msm_vidc_core *core);
 int venus_hfi_trigger_ssr(struct msm_vidc_core *core, u32 type,
 			  u32 client_id, u32 addr);

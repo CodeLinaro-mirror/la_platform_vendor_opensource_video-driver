@@ -25,6 +25,10 @@
 /* TODO: update based on clips */
 #define MAX_DEC_BATCH_SIZE 6
 
+/* valid range for decode batch size override via debugfs */
+#define MIN_DEC_BATCH_SIZE_LIMIT 1
+#define MAX_DEC_BATCH_SIZE_LIMIT 32
+
 static const u32 msm_vdec_internal_buffer_type[] = {
 	MSM_VIDC_BUF_BIN,
 	MSM_VIDC_BUF_COMV,
@@ -42,6 +46,97 @@ struct msm_vdec_prop_type_handle {
 	u32 type;
 	int (*handle)(struct msm_vidc_inst *inst, enum msm_vidc_port_type port);
 };
+
+/*
+ * Returns the default decode batch size for this instance, based on the
+ * codec and the current bitstream resolution.
+ *
+ * DECODE_BATCH_SIZE holds the batch size to use, and DECODE_BATCH_SIZE_MBPF
+ * the max macroblocks per frame up to which it applies. Both are instance
+ * capabilities, so a platform enables the bigger batch size only for the
+ * codecs it has been characterized for. Codecs without these capabilities
+ * read 0 and retain the generic default, which keeps older chipsets
+ * unchanged.
+ *
+ * Macroblocks per frame is used instead of a width and height comparison,
+ * as the macroblock count stays the same when width and height are
+ * swapped. So rotated (portrait) clips and non standard aspect ratios are
+ * treated the same way as their landscape counterparts.
+ */
+static u32 msm_vdec_default_decode_batch_size(struct msm_vidc_inst *inst)
+{
+	struct v4l2_format *f = &inst->fmts[OUTPUT_PORT];
+	u32 batch_size, batch_size_mbpf, mbpf;
+
+	batch_size = inst->capabilities[DECODE_BATCH_SIZE].value;
+	batch_size_mbpf = inst->capabilities[DECODE_BATCH_SIZE_MBPF].value;
+	if (!batch_size || !batch_size_mbpf)
+		return MAX_DEC_BATCH_SIZE;
+
+	mbpf = NUM_MBS_PER_FRAME(f->fmt.pix_mp.height, f->fmt.pix_mp.width);
+	if (mbpf > batch_size_mbpf)
+		return MAX_DEC_BATCH_SIZE;
+
+	return batch_size;
+}
+
+/*
+ * Returns the decode batch size to be configured for this instance.
+ *
+ * If a valid override is configured via the "decode_batch_size" debugfs
+ * node (msm_vidc_debug_batch_size), driver validates the value against
+ * [MIN_DEC_BATCH_SIZE_LIMIT, MAX_DEC_BATCH_SIZE_LIMIT] before using it.
+ * If the debugfs value is unset (0) or out of range, driver falls back
+ * to the codec and resolution specific default.
+ */
+static u32 msm_vdec_get_decode_batch_size(struct msm_vidc_inst *inst)
+{
+	u32 batch_size = msm_vdec_default_decode_batch_size(inst);
+	u32 debugfs_batch_size = msm_vidc_debug_batch_size;
+
+	if (!debugfs_batch_size)
+		return batch_size;
+
+	if (debugfs_batch_size < MIN_DEC_BATCH_SIZE_LIMIT ||
+		debugfs_batch_size > MAX_DEC_BATCH_SIZE_LIMIT) {
+		i_vpr_e(inst,
+			"%s: invalid decode_batch_size %u via debugfs, valid range [%u, %u], using default %u\n",
+			__func__, debugfs_batch_size, MIN_DEC_BATCH_SIZE_LIMIT,
+			MAX_DEC_BATCH_SIZE_LIMIT, batch_size);
+		return batch_size;
+	}
+
+	i_vpr_h(inst, "%s: decode batch size overridden to %u via debugfs\n",
+		__func__, debugfs_batch_size);
+
+	return debugfs_batch_size;
+}
+
+/*
+ * Re-evaluate the decode batch size whenever the bitstream resolution
+ * changes, i.e. on input port s_fmt and on DRC. Must be called before the
+ * buffer counts are recalculated, as the batch size decides the extra
+ * input and output buffer counts.
+ */
+static void msm_vdec_update_decode_batch_size(struct msm_vidc_inst *inst)
+{
+	struct msm_vidc_core *core;
+	u32 batch_size;
+
+	core = inst->core;
+
+	if (!core->capabilities[DECODE_BATCH].value)
+		return;
+
+	batch_size = msm_vdec_get_decode_batch_size(inst);
+	if (batch_size == inst->decode_batch.size)
+		return;
+
+	i_vpr_h(inst, "%s: decode batch size changed from %u to %u\n",
+		__func__, inst->decode_batch.size, batch_size);
+
+	inst->decode_batch.size = batch_size;
+}
 
 static int msm_vdec_codec_change(struct msm_vidc_inst *inst, u32 v4l2_codec)
 {
@@ -2124,33 +2219,6 @@ static inline enum msm_vidc_allow msm_vdec_allow_queue_deferred_buffers(
 	return MSM_VIDC_ALLOW;
 }
 
-static void msm_vdec_batching_try_suspend(struct msm_vidc_inst *inst)
-{
-	int rc = 0;
-
-	if (!inst->decode_batch.try_suspend || !inst->decode_batch.batch_pc_enable)
-		return;
-
-	/* skip suspend if another session has opened since batch PC was enabled */
-	if (!is_single_session(inst)) {
-		i_vpr_l(inst, "%s: skip suspend, not a single session\n", __func__);
-		inst->decode_batch.try_suspend = false;
-		return;
-	}
-
-	i_vpr_l(inst, "%s: suspending HW after output buf queued\n", __func__);
-	core_lock(inst->core, __func__);
-	rc = msm_vidc_suspend(inst->core);
-	core_unlock(inst->core, __func__);
-	if (!rc) {
-		inst->decode_batch.try_suspend = false;
-		if (msm_vidc_debug & VIDC_PERF)
-			inst->decode_batch.pc_suspend_start_ns = ktime_get_ns();
-	} else {
-		i_vpr_h(inst, "%s: retry suspend\n", __func__);
-	}
-}
-
 int msm_vdec_release_eligible_buffers(struct msm_vidc_inst *inst)
 {
 	int rc = 0;
@@ -2411,7 +2479,7 @@ static int msm_vdec_qbuf_batch_output(struct msm_vidc_inst *inst,
 	int rc = 0;
 
 	if (!inst->decode_batch.size) {
-		d_vpr_e("%s: invalid decode batch value\n", __func__);
+		d_vpr_e("%s: invalid params\n", __func__);
 		return -EINVAL;
 	}
 
@@ -2431,46 +2499,11 @@ static int msm_vdec_qbuf_batch_output(struct msm_vidc_inst *inst,
 		return -EINVAL;
 	} else if (allow == MSM_VIDC_DEFER) {
 		print_vidc_buffer(VIDC_LOW, "low ", "batch-qbuf deferred", inst, buf);
-
-		/*
-		 * Start holding input buffers from the first output buffer
-		 * of this batch, instead of waiting for firmware's
-		 * HFI_PROP_WAIT_FOR_RAW_BUFFER notification (which is now
-		 * ignored, see venus_hfi_response.c). This also arms the
-		 * deferred power collapse attempted below.
-		 */
-		if (inst->decode_batch.batch_pc_enable &&
-			msm_vidc_num_buffers(inst, MSM_VIDC_BUF_OUTPUT,
-				MSM_VIDC_ATTR_DEFERRED) == 1) {
-			i_vpr_h(inst,
-				"%s: first o/p buf of batch, hold i/p buffers & start suspend\n",
-				__func__);
-			inst->decode_batch.batch_ip_enable = true;
-			inst->decode_batch.try_suspend = true;
-		}
-
-		/*
-		 * Trigger deferred power collapse on the first output buffer
-		 * queued in the batch. This suspends HW after the client has
-		 * started providing new RAW buffers.
-		 */
-		msm_vdec_batching_try_suspend(inst);
 		schedule_batch_work(inst);
 		return 0;
 	}
 
 	cancel_batch_work(inst);
-
-	/*
-	 * Batch is full and buffers are about to be queued to FW — HW will
-	 * be active, so a deferred power collapse is no longer applicable.
-	 * Clear try_suspend without triggering suspend.
-	 */
-	if (inst->decode_batch.try_suspend) {
-		i_vpr_h(inst, "%s: clearing try_suspend, HW active after batch queue\n",
-			__func__);
-		inst->decode_batch.try_suspend = false;
-	}
 
 	/*
 	 * When output batch is ready and batch_ip_enable is set, queue deferred
@@ -2502,6 +2535,22 @@ int msm_vdec_qbuf(struct msm_vidc_inst *inst, struct vb2_buffer *vb2)
 		inst->adjust_priority = 0;
 		msm_vidc_update_cap_value(inst, PRIORITY, priority, __func__);
 		msm_vidc_set_session_priority(inst, PRIORITY);
+	}
+
+	/*
+	 * In a transcode usecase the decoder session may start streaming
+	 * before the encoder session is opened, in which case batching was
+	 * allowed at streamon time. Buffers are not batched during the
+	 * first SKIP_BATCH_WINDOW buffers, so batching can still be disabled
+	 * safely within that window if an encoder session shows up. Also
+	 * re-evaluate dcvs, as it was disabled because of batching.
+	 */
+	if (inst->decode_batch.enable &&
+	    inst->power.buffer_counter <= SKIP_BATCH_WINDOW &&
+	    is_any_encode_session(inst)) {
+		i_vpr_h(inst, "%s: disable batching, encoder session opened\n", __func__);
+		inst->decode_batch.enable = false;
+		msm_vidc_allow_dcvs(inst);
 	}
 
 	/* batch decoder output & meta buffer only */
@@ -2580,7 +2629,6 @@ static int msm_vdec_alloc_and_queue_additional_dpb_buffers(struct msm_vidc_inst 
 void msm_vidc_reset_decode_batch_pc(struct msm_vidc_inst *inst)
 {
 	inst->decode_batch.batch_ip_enable = false;
-	inst->decode_batch.try_suspend = false;
 	inst->decode_batch.batch_pc_enable = false;
 	inst->decode_batch.batch_pc_evaluated = false;
 }
@@ -2829,6 +2877,7 @@ int msm_vdec_s_fmt(struct msm_vidc_inst *inst, struct v4l2_format *f)
 		fmt->fmt.pix_mp.plane_fmt[0].bytesperline = 0;
 		fmt->fmt.pix_mp.plane_fmt[0].sizeimage = call_session_op(core,
 			buffer_size, inst, MSM_VIDC_BUF_INPUT);
+
 		inst->buffers.input.min_count = call_session_op(core,
 			min_count, inst, MSM_VIDC_BUF_INPUT);
 		inst->buffers.input.extra_count = call_session_op(core,
@@ -2916,6 +2965,12 @@ int msm_vdec_s_fmt(struct msm_vidc_inst *inst, struct v4l2_format *f)
 			colorformat, f->fmt.pix_mp.width);
 		fmt->fmt.pix_mp.plane_fmt[0].sizeimage = call_session_op(core,
 			buffer_size, inst, MSM_VIDC_BUF_OUTPUT);
+
+		/*
+		 * resolution is known now, re-evaluate the batch size before
+		 * the input buffer counts are recalculated below
+		 */
+		msm_vdec_update_decode_batch_size(inst);
 
 		if (!inst->bufq[INPUT_PORT].vb2q->streaming)
 			inst->buffers.output.min_count = call_session_op(core,
@@ -3206,7 +3261,7 @@ int msm_vdec_inst_init(struct msm_vidc_inst *inst)
 	INIT_DELAYED_WORK(&inst->decode_batch.work, msm_vidc_batch_handler);
 	if (core->capabilities[DECODE_BATCH].value) {
 		inst->decode_batch.enable = true;
-		inst->decode_batch.size = MAX_DEC_BATCH_SIZE;
+		inst->decode_batch.size = msm_vdec_get_decode_batch_size(inst);
 	}
 	if (core->capabilities[DCVS].value)
 		inst->power.dcvs_mode = true;

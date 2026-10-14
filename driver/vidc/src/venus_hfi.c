@@ -100,7 +100,8 @@ static bool __has_slice_decode_session(struct msm_vidc_core *core)
 	return false;
 }
 
-static void __schedule_power_collapse_work(struct msm_vidc_core *core)
+static void __schedule_power_collapse_work_delay(struct msm_vidc_core *core,
+	u32 delay_ms)
 {
 	if (!core->capabilities[SW_PC].value) {
 		d_vpr_l("software power collapse not enabled\n");
@@ -108,12 +109,30 @@ static void __schedule_power_collapse_work(struct msm_vidc_core *core)
 	}
 
 	if (!mod_delayed_work(core->pm_workq, &core->pm_work,
-			msecs_to_jiffies(core->capabilities[SW_PC_DELAY].value))) {
+			msecs_to_jiffies(delay_ms))) {
 		d_vpr_h("power collapse already scheduled\n");
 	} else {
-		d_vpr_l("power collapse scheduled for %lld ms\n",
-			core->capabilities[SW_PC_DELAY].value);
+		d_vpr_l("power collapse scheduled for %u ms\n", delay_ms);
 	}
+}
+
+static void __schedule_power_collapse_work(struct msm_vidc_core *core)
+{
+	__schedule_power_collapse_work_delay(core,
+		core->capabilities[SW_PC_DELAY].value);
+}
+
+/*
+ * Schedule power collapse work immediately (0 ms delay). Used when the
+ * caller already knows HW is going to remain idle (e.g. firmware notified
+ * host that no free RAW buffers are available), so there's no need to
+ * wait for the regular SW_PC_DELAY timeout before attempting to suspend.
+ */
+void venus_hfi_schedule_power_collapse(struct msm_vidc_core *core)
+{
+	core_lock(core, __func__);
+	__schedule_power_collapse_work_delay(core, 0);
+	core_unlock(core, __func__);
 }
 
 static void __cancel_power_collapse_work(struct msm_vidc_core *core)
@@ -2430,6 +2449,15 @@ int venus_hfi_queue_output_buffer(struct msm_vidc_inst *inst,
 	rc = get_hfi_buffer(inst, buffer, &hfi_buffer);
 	if (rc)
 		goto unlock;
+
+	if (inst->decode_batch.fw_batch_paused &&
+	    !inst->decode_batch.batch_pc_enable &&
+	    is_output_buffer(buffer->type)) {
+		hfi_buffer.flags |= HFI_BUF_HOST_FLAG_BATCH_START;
+		inst->decode_batch.fw_batch_paused = false;
+		i_vpr_h(inst, "%s: Resuming FW processing after last wait for RAW signal\n",
+			__func__);
+	}
 
 	rc = hfi_create_header(inst->packet, inst->packet_size,
 			   inst->session_id, core->header_id++);

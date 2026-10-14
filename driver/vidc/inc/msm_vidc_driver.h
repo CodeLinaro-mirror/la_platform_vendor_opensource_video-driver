@@ -749,6 +749,7 @@ int msm_vidc_session_command(struct msm_vidc_inst *inst,
 			      const char *func);
 void msm_vidc_allow_dcvs(struct msm_vidc_inst *inst);
 bool is_single_session(struct msm_vidc_inst *inst);
+bool is_any_encode_session(struct msm_vidc_inst *inst);
 bool msm_vidc_allow_decode_batch(struct msm_vidc_inst *inst);
 int msm_vidc_check_session_supported(struct msm_vidc_inst *inst);
 int msm_vidc_check_core_mbps(struct msm_vidc_inst *inst);
