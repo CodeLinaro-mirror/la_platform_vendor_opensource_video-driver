@@ -310,7 +310,7 @@ static const struct msm_platform_core_capability core_data_pebble[] = {
 	{MAX_NUM_8K_SESSIONS, 2},
 	{MAX_SECURE_SESSION_COUNT, 3},
 	{MAX_RT_MBPF, 138240}, /* ((8192*4320)/256)) */
-	{MAX_MBPF, 139264}, /* (4 * ((4096*2176)/256)) */
+	{MAX_MBPF, 276480}, /* (2 * ((8192*4320)/256)) */
 	/* max_load is 8192x4320@30fps */
 	/* Concurrency: UHD@30 decode + uhd@30 encode */
 	{MAX_MBPS, 4147200},
