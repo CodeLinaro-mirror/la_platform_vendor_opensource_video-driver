@@ -4993,12 +4993,13 @@ int msm_vidc_trigger_ssr(struct msm_vidc_core *core,
 		u64 trigger_ssr_val)
 {
 	struct msm_vidc_ssr *ssr;
+	u32 ssr_type;
 
 	if (!core) {
-		d_vpr_e("%s: Invalid parameters\n", __func__);
+		d_vpr_e("%s: invalid params\n", __func__);
 		return -EINVAL;
 	}
-	ssr = &core->ssr;
+
 	/*
 	 * <test_addr><sub_client_id><ssr_type>
 	 * ssr_type: 0-3 bits
@@ -5006,12 +5007,23 @@ int msm_vidc_trigger_ssr(struct msm_vidc_core *core,
 	 * reserved: 8-31 bits
 	 * test_addr: 32-63 bits
 	 */
-	ssr->ssr_type = (trigger_ssr_val &
-			(unsigned long)SSR_TYPE) >> SSR_TYPE_SHIFT;
+	ssr_type = (trigger_ssr_val &
+		(unsigned long)SSR_TYPE) >> SSR_TYPE_SHIFT;
+
+	core_lock(core, __func__);
+	if (core->state != MSM_VIDC_CORE_INIT) {
+		d_vpr_e("%s: core not initialized\n", __func__);
+		core_unlock(core, __func__);
+		return -EINVAL;
+	}
+
+	ssr = &core->ssr;
+	ssr->ssr_type = ssr_type;
 	ssr->sub_client_id = (trigger_ssr_val &
 			(unsigned long)SSR_SUB_CLIENT_ID) >> SSR_SUB_CLIENT_ID_SHIFT;
 	ssr->test_addr = (trigger_ssr_val &
 			(unsigned long)SSR_ADDR_ID) >> SSR_ADDR_SHIFT;
+	core_unlock(core, __func__);
 	schedule_work(&core->ssr_work);
 	return 0;
 }
