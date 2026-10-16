@@ -3950,6 +3950,11 @@ int msm_vidc_vb2_buffer_done(struct msm_vidc_inst *inst,
 		return -EINVAL;
 
 	q = inst->bufq[port].vb2q;
+	if (!q) {
+		i_vpr_e(inst, "%s: port %d vb2q is null\n",
+			__func__, port);
+		return -EINVAL;
+	}
 	if (!q->streaming) {
 		i_vpr_e(inst, "%s: port %d is not streaming\n",
 			__func__, port);
