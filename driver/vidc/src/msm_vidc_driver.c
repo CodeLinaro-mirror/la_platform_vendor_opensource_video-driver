@@ -5215,8 +5215,11 @@ void msm_vidc_print_core_info(struct msm_vidc_core *core)
 	}
 
 	core_lock(core, __func__);
-	list_for_each_entry(inst, &core->instances, list)
+	list_for_each_entry(inst, &core->instances, list) {
+		if (num_instances >= MAX_SUPPORTED_INSTANCES)
+			break;
 		instances[num_instances++] = inst;
+	}
 	core_unlock(core, __func__);
 
 	while (num_instances--) {
