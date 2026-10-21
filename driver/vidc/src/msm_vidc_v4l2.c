@@ -54,9 +54,22 @@ int msm_v4l2_close(struct file *filp)
 {
 	int rc = 0;
 	struct msm_vidc_inst *inst;
+	struct msm_vidc_core *core;
 
 	inst = get_vidc_inst(filp, NULL);
 	trace_msm_v4l2_vidc_close("START", inst);
+
+	/* Flush errored GVM buffers before VB2 streamoff. */
+	core = inst ? inst->core : NULL;
+	if (core && core->is_hw_virt) {
+		inst_lock(inst, __func__);
+		if (is_session_error(inst)) {
+			msm_vidc_flush_buffers(inst, MSM_VIDC_BUF_INPUT);
+			msm_vidc_flush_buffers(inst, MSM_VIDC_BUF_OUTPUT);
+			msm_vidc_flush_read_only_buffers(inst, MSM_VIDC_BUF_OUTPUT);
+		}
+		inst_unlock(inst, __func__);
+	}
 
 	/* explicit call to streamoff in case of no vidioc_streamoff op
 	 * if quit abnormally using kill/Ctrl+C.
