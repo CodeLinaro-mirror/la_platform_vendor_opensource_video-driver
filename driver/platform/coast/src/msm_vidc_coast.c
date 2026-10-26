@@ -461,21 +461,21 @@ static struct msm_platform_inst_capability instance_cap_data_coast_v0[] = {
 		CAP_FLAG_OUTPUT_PORT | CAP_FLAG_VOLATILE},
 
 	/* (4096 * 2176) / 256 */
-	{MBPF, ENC, CODECS_ALL, 64, 34816, 1, 34816},
+	{MBPF, ENC, CODECS_ALL, 64, 36864, 1, 36864},
 
-	{MBPF, ENC, HEVC, 36, 34816, 1, 34816},
+	{MBPF, ENC, HEVC, 36, 36864, 1, 36864},
 
 	/* ((16384x16384) / 256) */
 	{MBPF, ENC, HEIC, 36, 1048576, 1, 1048576},
 
 	/* (4096 * 2176) / 256*/
-	{MBPF, DEC, CODECS_ALL, 36, 34816, 1, 34816},
+	{MBPF, DEC, CODECS_ALL, 36, 36864, 1, 36864},
 
 	/* ((4096x4096)/256) */
 	{MBPF, DEC, HEIC, 64, 65536, 1, 65536},
 
 	/* (4096 * 2176) / 256 */
-	{LOSSLESS_MBPF, ENC, H264 | HEVC, 64, 34816, 1, 34816},
+	{LOSSLESS_MBPF, ENC, H264 | HEVC, 64, 36864, 1, 36864},
 
 	/* Batch Mode Decode */
 	/* BATCH_MBPF + 2 is done for chipsets other than lanai
@@ -489,9 +489,9 @@ static struct msm_platform_inst_capability instance_cap_data_coast_v0[] = {
 	{BATCH_FPS, DEC, H264 | HEVC | VP9 | AV1, 1, 61, 1, 61},
 
 	 /* (4096 * 2176) / 256 */
-	{SECURE_MBPF, ENC | DEC, H264 | HEVC | VP9 | AV1, 64, 34816, 1, 34816},
+	{SECURE_MBPF, ENC | DEC, H264 | HEVC | VP9 | AV1, 64, 36864, 1, 36864},
 
-	{SECURE_MBPF, ENC, HEVC, 36, 34816, 1, 34816},
+	{SECURE_MBPF, ENC, HEVC, 36, 36864, 1, 36864},
 
 	{FRAME_RATE, ENC, CODECS_ALL,
 		(MINIMUM_FPS << 16), (MAXIMUM_FPS << 16),
@@ -2857,21 +2857,21 @@ static struct msm_platform_inst_capability instance_cap_data_coast_v1[] = {
 		CAP_FLAG_OUTPUT_PORT | CAP_FLAG_VOLATILE},
 
 	/* (4096 * 2176) / 256 */
-	{MBPF, ENC, CODECS_ALL, 64, 34816, 1, 34816},
+	{MBPF, ENC, CODECS_ALL, 64, 36864, 1, 36864},
 
-	{MBPF, ENC, HEVC, 36, 34816, 1, 34816},
+	{MBPF, ENC, HEVC, 36, 36864, 1, 36864},
 
 	/* ((16384x16384) / 256) */
 	{MBPF, ENC, HEIC, 36, 1048576, 1, 1048576},
 
 	/* (4096 * 2176)  / 256 */
-	{MBPF, DEC, CODECS_ALL, 36, 34816, 1, 34816},
+	{MBPF, DEC, CODECS_ALL, 36, 36864, 1, 36864},
 
 	/* ((4096x4096) / 256) */
 	{MBPF, DEC, HEIC, 64, 65536, 1, 65536},
 
 	/* (4096 * 2176)  / 256 */
-	{LOSSLESS_MBPF, ENC, H264 | HEVC, 64, 34816, 1, 34816},
+	{LOSSLESS_MBPF, ENC, H264 | HEVC, 64, 36864, 1, 36864},
 
 	/* Batch Mode Decode */
 	/* BATCH_MBPF + 2 is done for chipsets other than waipio
@@ -2885,9 +2885,9 @@ static struct msm_platform_inst_capability instance_cap_data_coast_v1[] = {
 	{BATCH_FPS, DEC, H264 | HEVC | VP9 | AV1, 1, 61, 1, 61},
 
 	/* (4096 * 2176) / 256 */
-	{SECURE_MBPF, ENC | DEC, H264 | HEVC | VP9 | AV1, 64, 34816, 1, 34816},
+	{SECURE_MBPF, ENC | DEC, H264 | HEVC | VP9 | AV1, 64, 36864, 1, 36864},
 
-	{SECURE_MBPF, ENC, HEVC, 36, 34816, 1, 34816},
+	{SECURE_MBPF, ENC, HEVC, 36, 36864, 1, 36864},
 
 	{FRAME_RATE, ENC, CODECS_ALL,
 		(MINIMUM_FPS << 16), (MAXIMUM_FPS << 16),
