@@ -25,6 +25,7 @@ la_variants = [
 
 le_targets = [
     # keep sorted
+    "kalama-le",
     "pebble-le",
     "sun-allyes",
 ]

@@ -50,6 +50,10 @@
 #include "msm_vidc_hamoa.h"
 #include "msm_vidc_iris3.h"
 #endif
+#if defined(CONFIG_MSM_VIDC_KALAMA)
+#include "msm_vidc_kalama.h"
+#include "msm_vidc_iris3.h"
+#endif
 #if defined(CONFIG_MSM_VIDC_LEMANS)
 #include "msm_vidc_lemans.h"
 #include "msm_vidc_iris3.h"
@@ -282,6 +286,20 @@ static const struct msm_vidc_compat_handle compat_handle[] = {
 		.get_platform_data          = msm_vidc_get_platform_data_kera,
 		.init_platform              = msm_vidc_init_platform_kera,
 		.init_vpu                  = msm_vidc_init_iris33,
+	},
+#endif
+#if defined(CONFIG_MSM_VIDC_KALAMA)
+	{
+		.compat                     = "qcom,sm8550-vidc",
+		.get_platform_data          = msm_vidc_get_platform_data_kalama,
+		.init_platform              = msm_vidc_init_platform_kalama,
+		.init_vpu                  = msm_vidc_init_iris3,
+	},
+	{
+		.compat                     = "qcom,sm8550-vidc-v2",
+		.get_platform_data          = msm_vidc_get_platform_data_kalama,
+		.init_platform              = msm_vidc_init_platform_kalama,
+		.init_vpu                  = msm_vidc_init_iris3,
 	},
 #endif
 #if defined(CONFIG_MSM_VIDC_HAMOA)

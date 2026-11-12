@@ -11,6 +11,7 @@ struct msm_vidc_core;
 struct v4l2_ctrl;
 
 #if defined(CONFIG_MSM_VIDC_NIOBE) || \
+	defined(CONFIG_MSM_VIDC_KALAMA) || \
 	defined(CONFIG_MSM_VIDC_HAMOA) || \
 	defined(CONFIG_MSM_VIDC_LEMANS) || \
 	defined(CONFIG_MSM_VIDC_QLI)
