@@ -3945,12 +3945,6 @@ int msm_vidc_core_init(struct msm_vidc_core *core)
 	msm_vidc_change_core_sub_state(core, CORE_SUBSTATE_PM_SUSPEND, 0, __func__);
 	msm_vidc_change_core_sub_state(core, CORE_SUBSTATE_PAGE_FAULT, 0, __func__);
 
-	/* Allot session ID as 0x7FFF0000 in core-Init and increment sequentially
-	 * by 1 for every session and when it eventually crosses INT_MAX value
-	 * which is 0xFFFFFFFF, we reset again to 0x7FFF0000 during session open,
-	 * which is most unlikely.
-	 */
-	core->session_id = 0x7FFF0000;
 	rc = venus_hfi_core_init(core);
 	if (rc) {
 		msm_vidc_change_core_state(core, MSM_VIDC_CORE_ERROR, __func__);
