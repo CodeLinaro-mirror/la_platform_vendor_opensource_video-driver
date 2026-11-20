@@ -971,7 +971,7 @@ static struct msm_platform_inst_capability instance_cap_data_mahua[] = {
 		CAP_FLAG_OUTPUT_PORT},
 
 	{VBV_DELAY, ENC, H264 | HEVC,
-		200, 300, 100, 300,
+		500, 2000, 500, 500,
 		V4L2_CID_MPEG_VIDEO_VBV_DELAY,
 		HFI_PROP_VBV_DELAY,
 		CAP_FLAG_OUTPUT_PORT},
