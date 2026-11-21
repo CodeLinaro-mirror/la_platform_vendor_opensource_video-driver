@@ -61,14 +61,6 @@ ddk_headers(
     includes = ["driver/platform/waipio/inc"]
 )
 
-ddk_headers(			
-    name = "diwali_headers",
-    hdrs = glob([
-      "driver/platform/diwali/inc/*.h",
-    ]),
-    includes = ["driver/platform/diwali/inc"]
-)
-
 ddk_headers(
     name = "diwali_headers",
     hdrs = glob([

@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: GPL-2.0-only
+/* SPDX-License-Identifier: GPL-2.0-only */
 /*
+ * Copyright (c) 2020-2021, The Linux Foundation. All rights reserved.
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
@@ -294,10 +295,13 @@ static const struct msm_platform_core_capability core_data_waipio[] = {
 	{MAX_NUM_4K_SESSIONS, 5},
 	{MAX_NUM_8K_SESSIONS, 2},
 	{MAX_SECURE_SESSION_COUNT, 3},
-	{MAX_RT_MBPF, 276480},	/* (8192x4320)/256 * 2 */
+	{MAX_RT_MBPF, 173056}, /* (8192x4320)/256 + (4096x2176)/256*/
 	{MAX_MBPF, 276480}, /* ((8192x4320)/256) * 2 */
-	/* Concurrency: 8K@30fps decode + 4K@30fps encode */
-	{MAX_MBPS, 8355840},	/* (4096x2176)/256 * 240fps */
+	{MAX_MBPS, 7833600},	/* max_load
+					 * 7680x4320@60fps or 3840x2176@240fps
+					 * which is greater than 4096x2176@120fps,
+					 * 8192x4320@48fps
+					 */
 	{MAX_IMAGE_MBPF, 1048576},  /* (16384x16384)/256 */
 	{MAX_MBPF_HQ, 8160}, /* ((1920x1088)/256) */
 	{MAX_MBPS_HQ, 489600}, /* ((1920x1088)/256)@60fps */
@@ -750,12 +754,6 @@ static struct msm_platform_inst_capability instance_cap_data_waipio[] = {
 		HFI_PROP_MAX_GOP_FRAMES,
 		CAP_FLAG_OUTPUT_PORT | CAP_FLAG_INPUT_PORT | CAP_FLAG_DYNAMIC_ALLOWED},
 
-
-	{OPEN_GOP, ENC, HEVC,
-		0, 1, 1, 0,
-		V4L2_CID_MPEG_VIDC_OPEN_GOP_ENABLE,
-		HFI_PROP_OPEN_GOP,
-		CAP_FLAG_OUTPUT_PORT},
 
 	{GOP_CLOSURE, ENC, H264 | HEVC,
 		V4L2_MPEG_MSM_VIDC_DISABLE, V4L2_MPEG_MSM_VIDC_ENABLE,
@@ -1454,35 +1452,6 @@ static struct msm_platform_inst_capability instance_cap_data_waipio[] = {
 		HFI_PROP_DECODE_ORDER_OUTPUT,
 		CAP_FLAG_INPUT_PORT},
 
-	{OUTPUT_ORDER, DEC, H264 | HEVC | VP9,
-		0, 1, 1, 0,
-		0,
-		HFI_PROP_DECODE_ORDER_OUTPUT,
-		CAP_FLAG_INPUT_PORT},
-
-	{META_OUTPUT_TX_FENCE, DEC, H264 | HEVC | VP9,
-		MSM_VIDC_META_DISABLE,
-		MSM_VIDC_META_ENABLE | MSM_VIDC_META_RX_INPUT |
-		MSM_VIDC_META_TX_INPUT,
-		0, MSM_VIDC_META_DISABLE,
-		V4L2_CID_MPEG_VIDC_METADATA_OUTPUT_TX_FENCE,
-		HFI_PROP_FENCE_OUTPUT,
-		CAP_FLAG_BITMASK | CAP_FLAG_META},
-
-	{OUTPUT_TX_FENCE_TYPE, DEC, H264 | HEVC | VP9,
-		MSM_VIDC_FENCE_NONE, MSM_VIDC_SW_FENCE,
-		BIT(MSM_VIDC_FENCE_NONE) | BIT(MSM_VIDC_SW_FENCE),
-		MSM_VIDC_SW_FENCE,
-		V4L2_CID_MPEG_VIDC_OUTPUT_TX_FENCE_TYPE,
-		0,
-		CAP_FLAG_OUTPUT_PORT | CAP_FLAG_MENU},
-
-	{FENCE_INFO, DEC | ENC, CODECS_ALL,
-		0, sizeof(struct v4l2_vidc_fence_info), 1, 0,
-		V4L2_CID_MPEG_VIDC_FENCE_INFO,
-		0,
-		CAP_FLAG_BLOB | CAP_FLAG_DYNAMIC_ALLOWED},
-
 	{CONCEAL_COLOR_8BIT, DEC, CODECS_ALL, 0x0, 0xff3fcff, 1,
 		DEFAULT_VIDEO_CONCEAL_COLOR_BLACK,
 		V4L2_CID_MPEG_VIDEO_MUTE_YUV,
@@ -1540,9 +1509,6 @@ static struct msm_platform_inst_capability instance_cap_data_waipio[] = {
 		1, CODED_FRAMES_PROGRESSIVE,
 		0,
 		HFI_PROP_CODED_FRAMES},
-
-	{NUM_COMV, DEC, H264 | HEVC | VP9 | HEIC,
-		0, INT_MAX, 1, 0},
 
 	{BIT_DEPTH, DEC, CODECS_ALL, BIT_DEPTH_8, BIT_DEPTH_10, 1, BIT_DEPTH_8,
 		0,
@@ -1606,11 +1572,6 @@ static struct msm_platform_inst_capability instance_cap_data_waipio[] = {
 		V4L2_CID_MPEG_VIDC_COMPRESSION_RATIO,
 		0, CAP_FLAG_DYNAMIC_ALLOWED},
 
-	{INPUT_EXTRA_METADATA_OFFSET, DEC, H264 | HEVC | VP9 | HEIC,
-		0, INT_MAX, 1, 0,
-		V4L2_CID_MPEG_VIDC_INPUT_EXTRA_METADATA_OFFSET,
-		0, CAP_FLAG_DYNAMIC_ALLOWED},
-
 	{ALL_INTRA, ENC, H264|HEVC,
 		V4L2_MPEG_MSM_VIDC_DISABLE, V4L2_MPEG_MSM_VIDC_ENABLE,
 		1, V4L2_MPEG_MSM_VIDC_DISABLE,
@@ -1670,47 +1631,6 @@ static struct msm_platform_inst_capability instance_cap_data_waipio[] = {
 		HFI_PROP_CONEALED_MB_COUNT,
 		CAP_FLAG_BITMASK | CAP_FLAG_META},
 
-	{META_HIST_INFO, DEC, CODECS_ALL,
-		MSM_VIDC_META_DISABLE,
-		MSM_VIDC_META_ENABLE | MSM_VIDC_META_RX_OUTPUT,
-		0, MSM_VIDC_META_DISABLE,
-		V4L2_CID_MPEG_VIDC_METADATA_HISTOGRAM_INFO,
-		HFI_PROP_HISTOGRAM_INFO,
-		CAP_FLAG_BITMASK | CAP_FLAG_META},
-
-	{META_HIST_INFO, ENC, HEVC,
-		MSM_VIDC_META_DISABLE,
-		MSM_VIDC_META_ENABLE | MSM_VIDC_META_RX_OUTPUT,
-		0, MSM_VIDC_META_DISABLE,
-		V4L2_CID_MPEG_VIDC_METADATA_HISTOGRAM_INFO,
-		HFI_PROP_HISTOGRAM_INFO,
-		CAP_FLAG_BITMASK | CAP_FLAG_META},
-
-	{META_TRANSCODING_STAT_INFO, DEC, HEVC | H264,
-		MSM_VIDC_META_DISABLE,
-		MSM_VIDC_META_ENABLE | MSM_VIDC_META_RX_OUTPUT,
-		0, MSM_VIDC_META_DISABLE,
-		V4L2_CID_MPEG_VIDC_METADATA_TRANSCODE_STAT_INFO,
-		HFI_PROP_TRANSCODING_STAT_INFO,
-		CAP_FLAG_BITMASK | CAP_FLAG_META},
-
-	{META_TRANSCODING_STAT_INFO, ENC, HEVC | H264,
-		MSM_VIDC_META_DISABLE,
-		MSM_VIDC_META_DYN_ENABLE | MSM_VIDC_META_TX_INPUT,
-		0, MSM_VIDC_META_DISABLE,
-		V4L2_CID_MPEG_VIDC_METADATA_TRANSCODE_STAT_INFO,
-		HFI_PROP_TRANSCODING_STAT_INFO,
-		CAP_FLAG_BITMASK | CAP_FLAG_META},
-
-	{META_PICTURE_TYPE, DEC, H264 | HEVC | VP9 | HEIC,
-		MSM_VIDC_META_DISABLE,
-		MSM_VIDC_META_ENABLE | MSM_VIDC_META_TX_INPUT |
-		MSM_VIDC_META_RX_INPUT,
-		0, MSM_VIDC_META_DISABLE,
-		V4L2_CID_MPEG_VIDC_METADATA_PICTURE_TYPE,
-		HFI_PROP_PICTURE_TYPE,
-		CAP_FLAG_BITMASK | CAP_FLAG_META | CAP_FLAG_DYNAMIC_ALLOWED},
-
 	{META_SEI_MASTERING_DISP, ENC, HEVC | HEIC,
 		MSM_VIDC_META_DISABLE,
 		MSM_VIDC_META_ENABLE  | MSM_VIDC_META_DYN_ENABLE | MSM_VIDC_META_TX_INPUT,
@@ -1762,22 +1682,6 @@ static struct msm_platform_inst_capability instance_cap_data_waipio[] = {
 		0, MSM_VIDC_META_DISABLE,
 		V4L2_CID_MPEG_VIDC_METADATA_HDR10PLUS,
 		HFI_PROP_SEI_HDR10PLUS_USERDATA,
-		CAP_FLAG_BITMASK | CAP_FLAG_META},
-
-	{META_DOLBY_RPU, ENC, HEVC,
-		MSM_VIDC_META_DISABLE,
-		MSM_VIDC_META_ENABLE | MSM_VIDC_META_TX_INPUT,
-		0, MSM_VIDC_META_DISABLE,
-		V4L2_CID_MPEG_VIDC_METADATA_DOLBY_RPU,
-		HFI_PROP_DOLBY_RPU_METADATA,
-		CAP_FLAG_BITMASK | CAP_FLAG_META},
-
-	{META_DOLBY_RPU, DEC, H264 | HEVC,
-		MSM_VIDC_META_DISABLE,
-		MSM_VIDC_META_ENABLE | MSM_VIDC_META_RX_OUTPUT,
-		0, MSM_VIDC_META_DISABLE,
-		V4L2_CID_MPEG_VIDC_METADATA_DOLBY_RPU,
-		HFI_PROP_DOLBY_RPU_METADATA,
 		CAP_FLAG_BITMASK | CAP_FLAG_META},
 
 	{META_EVA_STATS, ENC, H264 | HEVC,
@@ -1874,18 +1778,6 @@ static struct msm_platform_inst_capability instance_cap_data_waipio[] = {
 		1, 100,
 		V4L2_CID_MPEG_VIDC_COMPLEXITY},
 
-	{DELIVERY_MODE, ENC, HEVC,
-		0, 1, 1, 0,
-		V4L2_CID_MPEG_VIDC_HEVC_ENCODE_DELIVERY_MODE,
-		HFI_PROP_ENABLE_SLICE_DELIVERY,
-		CAP_FLAG_OUTPUT_PORT},
-
-	{DELIVERY_MODE, ENC, H264,
-		0, 1, 1, 0,
-		V4L2_CID_MPEG_VIDC_H264_ENCODE_DELIVERY_MODE,
-		HFI_PROP_ENABLE_SLICE_DELIVERY,
-		CAP_FLAG_OUTPUT_PORT},
-
 	{FRAME_RATE, ENC, HEIC,
 		(MINIMUM_FPS << 16), (MAXIMUM_FPS << 16),
 		1, (MINIMUM_FPS << 16),
@@ -1945,21 +1837,6 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		NULL,
 		msm_vidc_set_u32},
 
-	{FENCE_INFO, DEC | ENC, CODECS_ALL,
-		{0},
-		msm_vidc_adjust_fence_info,
-		NULL},
-
-	{META_OUTPUT_TX_FENCE, DEC, H264 | HEVC | VP9,
-		{OUTPUT_TX_FENCE_TYPE},
-		NULL,
-		NULL},
-
-	{OUTPUT_TX_FENCE_TYPE, DEC, H264 | HEVC | VP9,
-		{0},
-		msm_vidc_adjust_dec_output_tx_fence_type,
-		NULL},
-
 	{HFLIP, ENC, CODECS_ALL,
 		{0},
 		NULL,
@@ -2010,8 +1887,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 			P_FRAME_QP, B_FRAME_QP, ENH_LAYER_COUNT, BIT_RATE,
 			META_ROI_INFO, MIN_QUALITY, BITRATE_BOOST, VBV_DELAY,
 			PEAK_BITRATE, SLICE_MODE, CONTENT_ADAPTIVE_CODING,
-			BLUR_TYPES, LOWLATENCY_MODE, META_EVA_STATS,
-			META_TRANSCODING_STAT_INFO},
+			BLUR_TYPES, LOWLATENCY_MODE, META_EVA_STATS},
 		msm_vidc_adjust_bitrate_mode,
 		msm_vidc_set_u32_enum},
 	{BITRATE_MODE, ENC, HEVC,
@@ -2019,8 +1895,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 			P_FRAME_QP, B_FRAME_QP, CONSTANT_QUALITY, ENH_LAYER_COUNT,
 			BIT_RATE, META_ROI_INFO, MIN_QUALITY, BITRATE_BOOST, VBV_DELAY,
 			PEAK_BITRATE, SLICE_MODE, CONTENT_ADAPTIVE_CODING,
-			BLUR_TYPES, LOWLATENCY_MODE, META_EVA_STATS,
-			META_TRANSCODING_STAT_INFO, OPEN_GOP},
+			BLUR_TYPES, LOWLATENCY_MODE, META_EVA_STATS},
 		msm_vidc_adjust_bitrate_mode,
 		msm_vidc_set_u32_enum},
 
@@ -2047,11 +1922,6 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 	{GRID_ENABLE, ENC, HEIC,
 		{0},
 		NULL,
-		msm_vidc_set_u32},
-
-	{OPEN_GOP, ENC, HEVC,
-		{GOP_SIZE},
-		msm_vidc_adjust_open_gop,
 		msm_vidc_set_u32},
 
 	{B_FRAME, ENC, H264 | HEVC,
@@ -2209,7 +2079,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		{CONTENT_ADAPTIVE_CODING, LTR_COUNT, LEVEL}},
 
 	{LAYER_TYPE, ENC, HEVC,
-		{CONTENT_ADAPTIVE_CODING, LTR_COUNT, OPEN_GOP}},
+		{CONTENT_ADAPTIVE_CODING, LTR_COUNT}},
 
 	{LAYER_ENABLE, ENC, H264 | HEVC,
 		{CONTENT_ADAPTIVE_CODING, LEVEL}},
@@ -2220,7 +2090,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		msm_vidc_set_layer_count_and_type},
 
 	{ENH_LAYER_COUNT, ENC, HEVC,
-		{GOP_SIZE, B_FRAME, BIT_RATE, MIN_QUALITY, SLICE_MODE, LTR_COUNT, OPEN_GOP},
+		{GOP_SIZE, B_FRAME, BIT_RATE, MIN_QUALITY, SLICE_MODE, LTR_COUNT},
 		msm_vidc_adjust_layer_count,
 		msm_vidc_set_layer_count_and_type},
 
@@ -2275,8 +2145,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		msm_vidc_set_u32_enum},
 
 	{PROFILE, ENC, HEVC,
-		{META_SEI_MASTERING_DISP, META_SEI_CLL, META_HDR10PLUS,
-		META_HIST_INFO},
+		{META_SEI_MASTERING_DISP, META_SEI_CLL, META_HDR10PLUS},
 		msm_vidc_adjust_profile,
 		msm_vidc_set_u32_enum},
 
@@ -2316,7 +2185,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		msm_vidc_set_deblock_mode},
 
 	{SLICE_MODE, ENC, H264 | HEVC,
-		{STAGE, DELIVERY_MODE},
+		{STAGE},
 		msm_vidc_adjust_slice_count,
 		msm_vidc_set_slice_count},
 
@@ -2336,24 +2205,14 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		msm_vidc_set_chroma_qp_index_offset},
 
 	{DISPLAY_DELAY_ENABLE, DEC, H264 | HEVC | VP9,
-		{OUTPUT_ORDER},
+		{0},
 		NULL,
 		NULL},
 
 	{DISPLAY_DELAY, DEC, H264 | HEVC | VP9,
-		{OUTPUT_ORDER},
+		{0},
 		NULL,
 		NULL},
-
-	{OUTPUT_ORDER, DEC, H264 | HEVC,
-		{0},
-		msm_vidc_adjust_output_order,
-		msm_vidc_set_u32},
-
-	{OUTPUT_ORDER, DEC, VP9,
-		{0},
-		msm_vidc_adjust_output_order,
-		msm_vidc_set_u32},
 
 	{INPUT_BUF_HOST_MAX_COUNT, ENC | DEC, H264 | HEVC | VP9 | HEIC,
 		{0},
@@ -2406,7 +2265,7 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		msm_vidc_set_pipe},
 
 	{THUMBNAIL_MODE, DEC, H264 | HEVC | VP9,
-		{OUTPUT_ORDER},
+		{0},
 		NULL,
 		msm_vidc_set_u32},
 
@@ -2463,11 +2322,6 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		{0},
 		NULL, msm_vidc_set_q16},
 
-	{DELIVERY_MODE, ENC, H264 | HEVC,
-		{LOWLATENCY_MODE, OUTPUT_BUF_HOST_MAX_COUNT},
-		msm_vidc_adjust_delivery_mode,
-		msm_vidc_set_u32},
-
 	{VUI_TIMING_INFO, ENC, H264 | HEVC | HEIC,
 		{0},
 		NULL,
@@ -2493,15 +2347,6 @@ static struct msm_platform_inst_cap_dependency instance_cap_dependency_data_waip
 		msm_vidc_adjust_hdr10plus,
 		NULL},
 
-	{META_TRANSCODING_STAT_INFO, ENC, HEVC | H264,
-		{0},
-		msm_vidc_adjust_transcoding_stats,
-		NULL},
-
-	{META_HIST_INFO, ENC, HEVC,
-		{0},
-		msm_vidc_adjust_histogram_info,
-		NULL},
 };
 
 /* Default UBWC config for LPDDR5 */
@@ -2531,16 +2376,16 @@ static const struct bw_table waipio_bw_table[] = {
 
 /* name, hw_trigger */
 static const struct regulator_table waipio_regulator_table[] = {
-	{ "iris-ctl", 0 },
-	{ "vcodec",   1 },
+	{ "venus", 0 },
+	{ "vcodec0",   1 },
 };
 
 /* name, clock id, scaling */
 static const struct clk_table waipio_clk_table[] = {
 	/* "gcc_video_axi0" must match the clock-names in waipio-vidc.dtsi */
-	{ "gcc_video_axi0",        GCC_VIDEO_AXI0_CLK,          0 },
-	{ "core_clk",              VIDEO_CC_MVS0C_CLK,          0 },
-	{ "vcodec_clk",            VIDEO_CC_MVS0_CLK,           0 },
+	{ "bus",        GCC_VIDEO_AXI0_CLK,          0 },
+	{ "core",              VIDEO_CC_MVS0C_CLK,          0 },
+	{ "vcodec_core",            VIDEO_CC_MVS0_CLK,           0 },
 	{ "video_cc_mvs0_clk_src", VIDEO_CC_MVS0_CLK_SRC,       1,
 	  (u64[]) {444000000, 366000000, 338000000, 239999999}, 4},
 	/* GCC_VIDEO_AXI1 (video_mvs0_axi_clk) is not present on waipio; removed */
@@ -2628,21 +2473,18 @@ static const u32 waipio_vdec_output_properties_avc[] = {
 	HFI_PROP_WORST_COMPLEXITY_FACTOR,
 	HFI_PROP_PICTURE_TYPE,
 	HFI_PROP_CABAC_SESSION,
-	HFI_PROP_FENCE_OUTPUT,
 };
 
 static const u32 waipio_vdec_output_properties_hevc[] = {
 	HFI_PROP_WORST_COMPRESSION_RATIO,
 	HFI_PROP_WORST_COMPLEXITY_FACTOR,
 	HFI_PROP_PICTURE_TYPE,
-	HFI_PROP_FENCE_OUTPUT,
 };
 
 static const u32 waipio_vdec_output_properties_vp9[] = {
 	HFI_PROP_WORST_COMPRESSION_RATIO,
 	HFI_PROP_WORST_COMPLEXITY_FACTOR,
 	HFI_PROP_PICTURE_TYPE,
-	HFI_PROP_FENCE_OUTPUT,
 };
 
 /* SSR types supported */

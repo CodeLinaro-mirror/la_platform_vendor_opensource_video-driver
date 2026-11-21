@@ -513,6 +513,7 @@ static struct msm_platform_inst_capability instance_cap_data_diwali_v0[] = {
     {BATCH_FPS, DEC, H264|HEVC|VP9, 1, 61, 1, 61},
     /* (4096 * 2304) / 256 */
     {SECURE_MBPF, ENC|DEC, H264|HEVC|VP9, 64, 36864, 1, 36864},
+
 	{FRAME_RATE, ENC, CODECS_ALL,
 		(MINIMUM_FPS << 16), (MAXIMUM_FPS << 16),
 		1, (DEFAULT_FPS << 16),
@@ -1334,6 +1335,7 @@ static struct msm_platform_inst_capability instance_cap_data_diwali_v0[] = {
 		V4L2_CID_MPEG_VIDEO_DEC_DISPLAY_DELAY,
 		HFI_PROP_DECODE_ORDER_OUTPUT,
 		CAP_FLAG_INPUT_PORT},
+
 	{CONCEAL_COLOR_8BIT, DEC, CODECS_ALL, 0x0, 0xff3fcff, 1,
 		DEFAULT_VIDEO_CONCEAL_COLOR_BLACK,
 		V4L2_CID_MPEG_VIDEO_MUTE_YUV,
@@ -1720,6 +1722,7 @@ static struct msm_platform_inst_capability instance_cap_data_diwali_v1[] = {
     {BATCH_FPS, DEC, H264|HEVC|VP9, 1, 61, 1, 61},
     /* (4096 * 2304) / 256 */
     {SECURE_MBPF, ENC|DEC, H264|HEVC|VP9, 64, 36864, 1, 36864},
+
 	{FRAME_RATE, ENC, CODECS_ALL,
 		(MINIMUM_FPS << 16), (MAXIMUM_FPS << 16),
 		1, (DEFAULT_FPS << 16),
@@ -3091,6 +3094,8 @@ static struct msm_platform_inst_capability instance_cap_data_diwali_v2[] = {
 		HFI_PROP_RATE_CONTROL,
 		CAP_FLAG_OUTPUT_PORT | CAP_FLAG_MENU},
 	{BITRATE_MODE, ENC, HEIC,
+		V4L2_MPEG_VIDEO_BITRATE_MODE_CQ,
+		V4L2_MPEG_VIDEO_BITRATE_MODE_CQ,
 		BIT(V4L2_MPEG_VIDEO_BITRATE_MODE_CQ),
 		V4L2_MPEG_VIDEO_BITRATE_MODE_CQ,
 		V4L2_CID_MPEG_VIDEO_BITRATE_MODE,
@@ -3098,6 +3103,7 @@ static struct msm_platform_inst_capability instance_cap_data_diwali_v2[] = {
 		CAP_FLAG_OUTPUT_PORT | CAP_FLAG_MENU},
 	{LOSSLESS, ENC, HEVC,
 		V4L2_MPEG_MSM_VIDC_DISABLE, V4L2_MPEG_MSM_VIDC_ENABLE,
+		1, V4L2_MPEG_MSM_VIDC_DISABLE,
 		V4L2_CID_MPEG_VIDEO_HEVC_LOSSLESS_CU},
 	{FRAME_SKIP_MODE, ENC, H264 | HEVC | HEIC,
 		V4L2_MPEG_VIDEO_FRAME_SKIP_MODE_DISABLED,
@@ -3940,6 +3946,7 @@ static struct msm_platform_inst_capability instance_cap_data_diwali_v2[] = {
 		V4L2_CID_MPEG_VIDC_METADATA_BUFFER_TAG,
 		HFI_PROP_BUFFER_TAG,
 		CAP_FLAG_BITMASK | CAP_FLAG_META},
+
 	/*
 	 * when fence enabled, client needs output buffer_tag
 	 * in input metadata buffer done.
@@ -4796,6 +4803,7 @@ static int msm_vidc_diwali_check_ddr_type(struct msm_vidc_platform_data *platfor
         platform_data->ubwc_config->highest_bank_bit : -1);
     return 0;
 }
+
 int msm_vidc_get_platform_data_diwali(struct msm_vidc_core *core)
 {
 	int rc = 0;
@@ -4820,6 +4828,7 @@ int msm_vidc_get_platform_data_diwali(struct msm_vidc_core *core)
 	}
 	return 0;
 }
+
 int msm_vidc_init_platform_diwali(struct msm_vidc_core *core)
 {
 	int rc = 0;
