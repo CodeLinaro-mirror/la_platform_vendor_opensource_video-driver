@@ -4525,8 +4525,17 @@ static void populate_frame_data(struct vidc_frame_data *data,
 
 	if (vb->type == INPUT_MPLANE) {
 		data->buffer_type = HAL_BUFFER_INPUT;
-		data->filled_len = vb->planes[0].bytesused;
 		data->offset = vb->planes[0].data_offset;
+		/*
+		 * Block Model: bytesused was inflated to (data_offset +
+		 * frame_size) in msm_vidc_qbuf to satisfy VB2 __verify_length.
+		 * Recover the actual frame byte count for the firmware here.
+		 * For normal buffers data_offset == 0: filled_len = bytesused.
+		 */
+		if (data->offset > 0)
+			data->filled_len = vb->planes[0].bytesused - data->offset;
+		else
+			data->filled_len = vb->planes[0].bytesused;
 
 		if (vbuf->flags & V4L2_BUF_FLAG_EOS)
 			data->flags |= HAL_BUFFERFLAG_EOS;
@@ -7111,6 +7120,22 @@ struct msm_vidc_buffer *msm_comm_get_vidc_buffer(struct msm_vidc_inst *inst,
 		list_for_each_entry(mbuf, &inst->registeredbufs.list, list) {
 			if (msm_comm_compare_dma_planes(inst, mbuf,
 					dma_planes)) {
+				/*
+				 * Block Model (shared LinearBlock): the same ION
+				 * buffer is reused for multiple input frames at
+				 * increasing data_offsets.  Two INPUT frames with
+				 * the same dma_buf but different data_offset are
+				 * distinct frames — treat them as new buffers so
+				 * each gets its own msm_vidc_buffer entry and is
+				 * queued directly to HFI.  Without this check all
+				 * frames after the first hit EEXIST→RBR_PENDING,
+				 * but RBR only fires for OUTPUT buffers, causing a
+				 * permanent stall and test timeout.
+				 */
+				if (vb2->type == INPUT_MPLANE &&
+				    mbuf->smem[0].offset !=
+						vb2->planes[0].data_offset)
+					continue;
 				found = true;
 				break;
 			}
@@ -7173,6 +7198,14 @@ struct msm_vidc_buffer *msm_comm_get_vidc_buffer(struct msm_vidc_inst *inst,
 						list) {
 				if (msm_comm_compare_dma_plane(inst, temp,
 						dma_planes, 0)) {
+					/*
+					 * Apply the same Block Model offset check
+					 * as the outer loop above.
+					 */
+					if (vb2->type == INPUT_MPLANE &&
+					    temp->smem[0].offset !=
+							vb2->planes[0].data_offset)
+						continue;
 					found_plane0 = true;
 					break;
 				}
