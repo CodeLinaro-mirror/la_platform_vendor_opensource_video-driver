@@ -2550,6 +2550,11 @@ static void handle_ebd(enum hal_command_response cmd, void *data)
 		s_vpr_l(inst->sid, "Failed : Unsupported input stream\n");
 		mbuf->vvb.flags |= V4L2_BUF_INPUT_UNSUPPORTED;
 	}
+	if (empty_buf_done->status == VIDC_ERR_BAD_PARAM) {
+		s_vpr_e(inst->sid, "Failed : Invalid input parameter (e.g., invalid timestamp)\n");
+		mbuf->vvb.flags |= V4L2_BUF_INPUT_UNSUPPORTED;
+		mbuf->vvb.flags |= V4L2_BUF_FLAG_ERROR;
+	}
 	if (empty_buf_done->status == VIDC_ERR_BITSTREAM_ERR) {
 		s_vpr_l(inst->sid, "Failed : Corrupted input stream\n");
 		mbuf->vvb.flags |= V4L2_BUF_FLAG_DATA_CORRUPT;
@@ -2679,8 +2684,13 @@ static void handle_fbd(enum hal_command_response cmd, void *data)
 		goto exit;
 	}
 
-	if (fill_buf_done->flags1 & HAL_BUFFERFLAG_DROP_FRAME)
+	if (fill_buf_done->flags1 & HAL_BUFFERFLAG_DROP_FRAME) {
+		s_vpr_h(inst->sid,
+			"Frame dropped by firmware: buffer=0x%x input_tag=%d filled_len=%d->0\n",
+			fill_buf_done->packet_buffer1, fill_buf_done->input_tag,
+			fill_buf_done->filled_len1);
 		fill_buf_done->filled_len1 = 0;
+	}
 	vb->planes[0].bytesused = fill_buf_done->filled_len1;
 	if (vb->planes[0].bytesused > vb->planes[0].length)
 		s_vpr_l(inst->sid, "fbd:Overflow bytesused = %d; length = %d\n",

@@ -774,6 +774,13 @@ static int hfi_process_session_etb_done(u32 device_id,
 
 	s_vpr_l(pkt->sid, "RECEIVED: SESSION_ETB_DONE\n");
 
+	/* Log error if firmware rejected the buffer */
+	if (pkt->error_type != HFI_ERR_NONE) {
+		s_vpr_e(pkt->sid,
+			"ETB_DONE with error: hfi_err=0x%x packet_buffer=0x%x input_tag=%d\n",
+			pkt->error_type, pkt->packet_buffer, pkt->input_tag);
+	}
+
 	data_done.device_id = device_id;
 	data_done.inst_id = (void *)(uintptr_t)pkt->sid;
 	data_done.status = hfi_map_err_status(pkt->error_type);
@@ -1211,7 +1218,9 @@ int hfi_process_msg_packet(u32 device_id, struct vidc_hal_msg_pkt_hdr *msg_hdr,
 	pkt_func_def pkt_func = NULL;
 
 	if (!info || !msg_hdr || msg_hdr->size < VIDC_IFACEQ_MIN_PKT_SIZE) {
-		d_vpr_e("%s: bad packet/packet size\n", __func__);
+		d_vpr_e("%s: bad packet/packet size (msg_hdr=%pK size=%d min=%d)\n",
+			__func__, msg_hdr, msg_hdr ? msg_hdr->size : 0,
+			VIDC_IFACEQ_MIN_PKT_SIZE);
 		return -EINVAL;
 	}
 
