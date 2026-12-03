@@ -265,6 +265,11 @@ static ssize_t trigger_ssr_write(struct file* filp, const char __user* buf,
 	size_t size = MAX_SSR_STRING_LEN;
 	char kbuf[MAX_SSR_STRING_LEN + 1] = { 0 };
 
+	if (core != g_core) {
+		d_vpr_e("%s: core is no longer valid\n", __func__);
+		return -EINVAL;
+	}
+
 	if (!buf)
 		return -EINVAL;
 
