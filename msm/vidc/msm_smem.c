@@ -250,7 +250,16 @@ int msm_smem_map_dma_buf(struct msm_vidc_inst *inst, struct msm_smem *smem)
 		goto fail_iova_truncation;
 	}
 
-	smem->device_addr = (u32)iova + smem->offset;
+	/*
+	 * Do NOT pre-add smem->offset to device_addr.  The HFI ETB packet
+	 * carries both packet_buffer (= iova, base of the DMA allocation)
+	 * and pkt->offset (= data_offset, frame position within the buffer).
+	 * Firmware computes: actual_data = packet_buffer + pkt->offset.
+	 * Adding offset here causes a double-offset for Block Model buffers
+	 * that get a fresh IOMMU mapping (new msm_vidc_buffer entry).
+	 * For normal buffers smem->offset == 0, so this is a no-op.
+	 */
+	smem->device_addr = (u32)iova;
 
 	smem->refcount++;
 	return 0;

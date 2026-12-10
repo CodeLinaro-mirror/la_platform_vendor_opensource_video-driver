@@ -547,6 +547,20 @@ int msm_vidc_qbuf(void *instance, struct media_device *mdev,
 					b->m.planes[i].reserved[MSM_VIDC_BUFFER_FD];
 			b->m.planes[i].data_offset =
 					b->m.planes[i].reserved[MSM_VIDC_DATA_OFFSET];
+			/*
+			 * Block Model: data_offset is the frame's byte position
+			 * inside a shared 1 MB LinearBlock (e.g. 39891 bytes in).
+			 * VB2 __verify_length requires bytesused >= data_offset.
+			 * Inflate bytesused to (data_offset + frame_size) to pass
+			 * this check. populate_frame_data() recovers the actual
+			 * frame size by subtracting data_offset back.
+			 * For normal buffers data_offset == 0: no change.
+			 */
+			if (b->type == INPUT_MPLANE &&
+			    b->m.planes[i].data_offset > 0 &&
+			    b->m.planes[i].data_offset >= b->m.planes[i].bytesused)
+				b->m.planes[i].bytesused +=
+					b->m.planes[i].data_offset;
 		}
 	}
 
