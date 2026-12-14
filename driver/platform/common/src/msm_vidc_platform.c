@@ -3351,6 +3351,18 @@ int msm_vidc_set_session_priority(void *instance,
 		return -EINVAL;
 	}
 
+#if defined(CONFIG_MSM_VIDC_NORDAU)
+	/*
+	 * automotive GVM: do not send HFI_PROP_SESSION_PRIORITY; firmware
+	 * uses its own default. Sending it (NRT sessions got 4) was linked to
+	 * open/close hangs under session churn. cap[PRIORITY] is still used by
+	 * the driver for admission, clock/bus voting, DCVS and batching.
+	 */
+	(void)hfi_value;
+	i_vpr_h(inst, "%s: [vidc-trac] skip HFI_PROP_SESSION_PRIORITY (cap %d critical %d)\n",
+		__func__, inst->capabilities->cap[cap_id].value,
+		is_critical_priority_session(inst));
+#else
 	hfi_value = inst->capabilities->cap[cap_id].value;
 	if (!is_critical_priority_session(inst))
 		hfi_value = inst->capabilities->cap[cap_id].value +
@@ -3358,8 +3370,7 @@ int msm_vidc_set_session_priority(void *instance,
 
 	rc = msm_vidc_packetize_control(inst, cap_id, HFI_PAYLOAD_U32,
 		&hfi_value, sizeof(u32), __func__);
-	if (rc)
-		return rc;
+#endif
 
 	return rc;
 }
